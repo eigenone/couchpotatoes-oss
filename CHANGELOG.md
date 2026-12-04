@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - Security policy, changelog, pull request template and Dependabot config.
+- Glossary of game engine terms in `docs/glossary.md` ([#10](https://github.com/eigenone/couchpotatoes-oss/issues/10)).
 
 ## [0.0.1] - 2026-11-15
 

@@ -57,6 +57,8 @@ We welcome contributions of all kinds:
 
 Not a coder? Game design feedback, playtesting, documentation, and artwork are just as valuable.
 
+New to the vocabulary? Start with the [glossary](docs/glossary.md).
+
 ## Community
 
 Have an idea for a game or a feature? Open an issue or start a discussion. We'd love to hear what you're building.
