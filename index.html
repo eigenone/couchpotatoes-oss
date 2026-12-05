@@ -54,6 +54,8 @@
       --line: #E2D3BA;
       --accent: #C2502E;
       --accent-ink: #FFFFFF;
+      --accent-text: #A8421F; /* accent for small text: 5.0:1+ on every light surface */
+      --gold-text: #F0D070;
       --felt: #2F5D4A;
       --felt-ink: #F4EEDF;
       --gold: #D4A82A;
@@ -68,14 +70,14 @@
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         --bg: #17120E; --bg-alt: #201914; --surface: #241C16; --ink: #F3EADB; --ink-soft: #BFAE98;
-        --line: #3A2E24; --accent: #E2714D; --accent-ink: #1A120D; --felt: #1F3F32; --felt-ink: #EDE4D0;
+        --line: #3A2E24; --accent: #E2714D; --accent-text: #E2714D; --accent-ink: #1A120D; --felt: #1F3F32; --felt-ink: #EDE4D0;
         --card: #2C231C; --shadow: 0 1px 0 rgba(0,0,0,.3), 0 12px 30px -12px rgba(0,0,0,.7);
         color-scheme: dark;
       }
     }
     :root[data-theme="dark"] {
       --bg: #17120E; --bg-alt: #201914; --surface: #241C16; --ink: #F3EADB; --ink-soft: #BFAE98;
-      --line: #3A2E24; --accent: #E2714D; --accent-ink: #1A120D; --felt: #1F3F32; --felt-ink: #EDE4D0;
+      --line: #3A2E24; --accent: #E2714D; --accent-text: #E2714D; --accent-ink: #1A120D; --felt: #1F3F32; --felt-ink: #EDE4D0;
       --card: #2C231C; --shadow: 0 1px 0 rgba(0,0,0,.3), 0 12px 30px -12px rgba(0,0,0,.7);
       color-scheme: dark;
     }
@@ -108,6 +110,7 @@
     .theme-toggle[data-effective="dark"] .i-sun { display: block; }
     .theme-toggle[data-effective="dark"] .i-moon { display: none; }
     @media (min-width: 720px) { .nav-links .hide-sm { display: inline; } }
+    @media (max-width: 400px) { .nav-inner { gap: 8px; } .nav-links { gap: 10px; } .brand { font-size: 18px; gap: 8px; } .brand svg { width: 26px; height: 26px; } }
 
     .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1.5px solid transparent; transition: transform .15s ease, box-shadow .15s ease; }
     .btn:hover { transform: translateY(-1px); }
@@ -123,7 +126,7 @@
     .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; }
     .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--felt); box-shadow: 0 0 0 3px color-mix(in srgb, var(--felt) 25%, transparent); }
     h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 7vw, 68px); line-height: 1.02; letter-spacing: -.025em; margin: 20px 0 20px; }
-    h1 em { font-style: normal; color: var(--accent); }
+    h1 em { font-style: normal; color: var(--accent-text); }
     .lede { font-size: clamp(17px, 2.2vw, 20px); color: var(--ink-soft); max-width: 36em; margin: 0 0 32px; }
     .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
     .meta-row { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 28px; font-size: 14px; color: var(--ink-soft); }
@@ -161,7 +164,7 @@
     /* Sections */
     section { padding: 72px 0; }
     .alt { background: var(--bg-alt); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .kicker { font-family: var(--font-mono); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin: 0 0 12px; }
+    .kicker { font-family: var(--font-mono); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); margin: 0 0 12px; }
     h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 4.5vw, 44px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 16px; }
     .section-lede { color: var(--ink-soft); max-width: 40em; margin: 0 0 40px; }
 
@@ -187,12 +190,12 @@
     .code-split { display: grid; gap: 32px; align-items: center; }
     @media (min-width: 900px) { .code-split { grid-template-columns: .9fr 1.1fr; } }
     pre.code { margin: 0; background: #1E1813; color: #EFE5D3; border-radius: var(--radius); padding: 22px; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.7; overflow-x: auto; box-shadow: var(--shadow); border: 1px solid #3A2E24; }
-    pre.code .k { color: #E89A6F; } pre.code .s { color: #A8CF8F; } pre.code .c { color: #8C7B68; font-style: italic; } pre.code .f { color: #F2CC6B; }
+    pre.code .k { color: #E89A6F; } pre.code .s { color: #A8CF8F; } pre.code .c { color: #A8957F; font-style: italic; } pre.code .f { color: #F2CC6B; }
     .note { font-size: 14px; color: var(--ink-soft); margin-top: 12px; }
 
     /* Principles */
     .principle { display: flex; gap: 16px; align-items: flex-start; }
-    .principle .num { flex: none; font-family: var(--font-display); font-weight: 800; font-size: 28px; color: var(--accent); width: 40px; line-height: 1.1; }
+    .principle .num { flex: none; font-family: var(--font-display); font-weight: 800; font-size: 28px; color: var(--accent-text); width: 40px; line-height: 1.1; }
     .principle h3 { margin: 0 0 4px; font-size: 19px; font-family: var(--font-body); font-weight: 700; }
     .principle p { margin: 0; color: var(--ink-soft); font-size: 16px; }
 
@@ -213,6 +216,7 @@
 
     footer { padding: 40px 0 48px; font-size: 14px; color: var(--ink-soft); }
     .foot { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 28px; }
+    .foot nav { display: contents; }
     .foot ul { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; margin: 0; padding: 0; }
     .foot a { text-decoration: none; }
     .foot a:hover { color: var(--ink); text-decoration: underline; }
@@ -222,10 +226,10 @@
     .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 20px; }
     .faq summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 700; display: flex; justify-content: space-between; gap: 16px; }
     .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: "+"; font-family: var(--font-mono); color: var(--accent); font-size: 20px; line-height: 1; transition: transform .2s ease; }
+    .faq summary::after { content: "+"; font-family: var(--font-mono); color: var(--accent-text); font-size: 20px; line-height: 1; transition: transform .2s ease; }
     .faq details[open] summary::after { transform: rotate(45deg); }
     .faq details p { margin: 0 0 18px; color: var(--ink-soft); font-size: 16px; }
-    .faq a { color: var(--accent); }
+    .faq a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
 
     /* Accessibility */
     .skip { position: absolute; left: 16px; top: -48px; z-index: 20; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; }
@@ -245,7 +249,7 @@
         <svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="34" rx="24" ry="19" transform="rotate(-18 32 34)" fill="#C98A4B"/><circle cx="22" cy="30" r="2.4" fill="#7A4E26"/><circle cx="38" cy="26" r="2" fill="#7A4E26"/><circle cx="34" cy="42" r="2.6" fill="#7A4E26"/><circle cx="45" cy="36" r="1.8" fill="#7A4E26"/></svg>
         CouchPotatoes
       </a>
-      <ul class="nav-links">
+      <nav aria-label="Primary"><ul class="nav-links">
         <li class="hide-sm"><a href="#what">What's inside</a></li>
         <li class="hide-sm"><a href="#how">How we build</a></li>
         <li class="hide-sm"><a href="#faq">FAQ</a></li>
@@ -257,7 +261,7 @@
         <li><a class="btn btn-ghost btn-sm" href="https://github.com/eigenone/couchpotatoes-oss">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
           GitHub</a></li>
-      </ul>
+      </ul></nav>
     </div>
   </header>
 
@@ -265,7 +269,7 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <span class="eyebrow"><span class="dot"></span>Open source · MIT licensed</span>
+          <span class="eyebrow"><span class="dot" aria-hidden="true"></span>Open source · MIT licensed</span>
           <h1>Build the board game <em>you</em> want to play.</h1>
           <p class="lede">CouchPotatoes is an open source game engine, UX toolkit and framework for digital board games and card games. We handle the turns, decks, dice and lobbies, so you can focus on the idea that makes your game worth playing.</p>
           <div class="cta-row">
@@ -285,7 +289,7 @@
             <span class="pcard c3" aria-hidden="true"><small>7</small>♦</span>
             <span class="die d1" aria-hidden="true"></span>
             <span class="die d2" aria-hidden="true"></span>
-            <span class="token t1"></span><span class="token t2"></span><span class="token t3"></span>
+            <span class="token t1" aria-hidden="true"></span><span class="token t2" aria-hidden="true"></span><span class="token t3" aria-hidden="true"></span>
           </button>
           <p class="table-hint" aria-live="polite" id="table-hint">Tap the table to deal &amp; roll</p>
         </div>
@@ -328,7 +332,7 @@
           <p class="section-lede" style="margin-bottom:0">Define how your game works, and CouchPotatoes handles turn order, legal moves, shuffling and keeping every player in sync. Swap in our components or bring your own UI.</p>
           <p class="note">Illustrative API. The engine is being designed in the open, so shapes may change. Come help decide.</p>
         </div>
-<pre class="code"><code><span class="k">import</span> { defineGame, deck } <span class="k">from</span> <span class="s">'@couchpotatoes/engine'</span>
+<pre class="code" tabindex="0" role="region" aria-label="Example game definition (scrollable code)"><code><span class="k">import</span> { defineGame, deck } <span class="k">from</span> <span class="s">'@couchpotatoes/engine'</span>
 
 <span class="k">export default</span> <span class="f">defineGame</span>({
   name: <span class="s">'High Card'</span>,
@@ -431,7 +435,7 @@
     <section id="contribute" style="padding-top:0">
       <div class="wrap">
         <div class="band">
-          <p class="kicker" style="color:var(--gold)">Pull up a chair</p>
+          <p class="kicker" style="color:var(--gold-text)">Pull up a chair</p>
           <h2>Help build CouchPotatoes.</h2>
           <p>Code, game design feedback, playtesting, documentation, art: every contribution makes the table bigger. Start with an issue, open a discussion, or send a pull request.</p>
           <div class="cta-row">
@@ -446,14 +450,14 @@
   <footer>
     <div class="wrap foot">
       <span>© 2026 CouchPotatoes contributors · An open source project by <a href="https://eigen1.com">Eigen One</a></span>
-      <ul>
+      <nav aria-label="Footer"><ul>
         <li><a href="https://github.com/eigenone/couchpotatoes-oss">GitHub</a></li>
         <li><a href="https://github.com/eigenone/couchpotatoes-oss/blob/main/LICENSE">MIT License</a></li>
         <li><a href="https://github.com/eigenone/couchpotatoes-oss/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a></li>
         <li><a href="https://github.com/eigenone/couchpotatoes-oss/blob/main/CHANGELOG.md">Changelog</a></li>
         <li><a href="https://github.com/eigenone/couchpotatoes-oss/blob/main/SECURITY.md">Security</a></li>
         <li><a href="https://x.com/eigen_one">@eigen_one</a></li>
-      </ul>
+      </ul></nav>
     </div>
   </footer>
 

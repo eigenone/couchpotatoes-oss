@@ -9,7 +9,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - Glossary of game engine terms in `docs/glossary.md` ([#10](https://github.com/eigenone/couchpotatoes-oss/issues/10)).
 - Light/dark theme toggle in the website nav; the choice is remembered in `localStorage` and the system preference is still the default ([#8](https://github.com/eigenone/couchpotatoes-oss/issues/8)).
 
-## [0.0.1] - 2026-11-15
+### Fixed
+- Website accessibility: small accent text and code comments now meet WCAG AA contrast in both themes, the nav and footer links are labelled `nav` landmarks, the code sample is keyboard-scrollable, FAQ links are underlined, and the nav no longer overflows at 320px ([#9](https://github.com/eigenone/couchpotatoes-oss/issues/9)).
+ - 2026-11-15
 
 ### Added
 - `@couchpotatoes/engine` skeleton: seeded randomness (`createRandom`), game definitions (`defineGame`, `createGame`), turn order, move validation with `invalid()`, move log and deterministic `replay()` ([#12](https://github.com/eigenone/couchpotatoes-oss/pull/12)).
