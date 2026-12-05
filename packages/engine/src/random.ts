@@ -41,9 +41,17 @@ function hashSeed(seed: string): number {
 /**
  * Create a seeded generator. Uses mulberry32: tiny, fast and statistically
  * solid for games. It is not cryptographically secure.
+ *
+ * Numeric seeds must be integers from 0 to 2^32 - 1; anything else throws a
+ * `RangeError` rather than aliasing another seed. Use a string seed for
+ * arbitrary values.
  */
 export function createRandom(seed: number | string, state?: number): Random {
-  let s = state ?? (typeof seed === 'string' ? hashSeed(seed) : seed >>> 0)
+  if (typeof seed === 'number' && !(Number.isInteger(seed) && seed >= 0 && seed < UINT32)) {
+    // Coercing (`seed >>> 0`) would silently alias distinct seeds, e.g. 1 and 1.5, or -1 and 2^32 - 1.
+    throw new RangeError(`createRandom() numeric seed must be an integer from 0 to ${UINT32 - 1}, got ${seed}`)
+  }
+  let s = state ?? (typeof seed === 'string' ? hashSeed(seed) : seed)
 
   const nextUint32 = (): number => {
     s = (s + 0x6d2b79f5) >>> 0

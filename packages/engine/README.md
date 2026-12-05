@@ -48,12 +48,12 @@ console.log(game.result) // { winners: [...] }
 
 ## Randomness
 
-All randomness comes from a seeded generator ([mulberry32](https://github.com/bryc/code/blob/master/jshash/PRNGs.md)), never `Math.random()`. The same seed and the same calls always give the same results, on every platform and release (pinned by tests). It is fast and fair for games but **not cryptographically secure**.
+All randomness comes from a seeded generator ([mulberry32](https://github.com/bryc/code/blob/master/jshash/PRNGs.md)), never `Math.random()`. The same seed and the same calls always give the same results, on every platform and release (pinned by tests). It is fast and fair for games but **not cryptographically secure**. Numeric seeds must be integers from 0 to 2^32 - 1; `NaN`, fractions, negatives and larger values throw a `RangeError` instead of silently aliasing another seed (use a string seed for arbitrary values).
 
 ```ts
 import { createRandom } from '@couchpotatoes/engine'
 
-const random = createRandom('game-night') // number or string seed
+const random = createRandom('game-night') // string, or integer 0 to 2^32 - 1
 
 random.d6()                    // 1-6
 random.roll(2, 6)              // 2d6 -> e.g. [3, 5]

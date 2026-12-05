@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Engine randomness: pinned-sequence tests so saved seeds replay identically across releases, a shuffle unbiasedness test, edge-case tests, and a Randomness section in the engine README ([#3](https://github.com/eigenone/couchpotatoes-oss/issues/3)).
 
 ### Fixed
+- `createRandom` now throws a `RangeError` for numeric seeds that are not integers in `[0, 2^32 - 1]` instead of silently aliasing another seed ([#18](https://github.com/eigenone/couchpotatoes-oss/issues/18)).
 - Website accessibility: small accent text and code comments now meet WCAG AA contrast in both themes, the nav and footer links are labelled `nav` landmarks, the code sample is keyboard-scrollable, FAQ links are underlined, and the nav no longer overflows at 320px ([#9](https://github.com/eigenone/couchpotatoes-oss/issues/9)).
  - 2026-11-15
 

@@ -129,4 +129,17 @@ describe('createRandom', () => {
       expect(code, file).not.toMatch(/Math\.random/)
     }
   })
+
+  it('rejects numeric seeds that would alias another seed', () => {
+    for (const bad of [NaN, Infinity, -Infinity, 1.5, -1, 2 ** 32, 2 ** 53]) {
+      expect(() => createRandom(bad), String(bad)).toThrow(RangeError)
+    }
+  })
+
+  it('accepts the boundary seeds 0 and 2^32 - 1 as distinct generators', () => {
+    const a = createRandom(0).nextUint32()
+    const b = createRandom(2 ** 32 - 1).nextUint32()
+    expect(a).not.toBe(b)
+    expect(createRandom(2 ** 32 - 1).nextUint32()).toBe(b)
+  })
 })
