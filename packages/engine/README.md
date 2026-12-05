@@ -46,6 +46,28 @@ console.log(game.result) // { winners: [...] }
 - **Seeded randomness**: `random.d6()`, `random.roll(2, 6)`, `random.shuffle(items)`, `random.pick(items)`. The engine never uses `Math.random()`.
 - **Replays**: `replay(def, { numPlayers, seed, log })` rebuilds a game exactly from its seed and move log.
 
+## Randomness
+
+All randomness comes from a seeded generator ([mulberry32](https://github.com/bryc/code/blob/master/jshash/PRNGs.md)), never `Math.random()`. The same seed and the same calls always give the same results, on every platform and release (pinned by tests). It is fast and fair for games but **not cryptographically secure**.
+
+```ts
+import { createRandom } from '@couchpotatoes/engine'
+
+const random = createRandom('game-night') // number or string seed
+
+random.d6()                    // 1-6
+random.roll(2, 6)              // 2d6 -> e.g. [3, 5]
+random.int(1, 20)              // d20, no modulo bias
+random.shuffle([1, 2, 3, 4])   // new array, Fisher-Yates; input untouched
+random.pick(['rock', 'paper', 'scissors'])
+
+// Save and restore mid-game (for example in a snapshot):
+const saved = random.getState()
+const resumed = createRandom('game-night', saved) // continues the same sequence
+```
+
+Inside a game, `setup` receives a `random` already seeded from `createGame(def, { seed })`.
+
 ## License
 
 MIT

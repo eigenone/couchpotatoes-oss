@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createRandom } from '../src/index.js'
 
@@ -76,5 +77,56 @@ describe('createRandom', () => {
     expect(() => r.roll(-1, 6)).toThrow(RangeError)
     expect(() => r.roll(1, 0)).toThrow(RangeError)
     expect(() => r.pick([])).toThrow(RangeError)
+  })
+
+  it('produces pinned sequences, so saved seeds replay the same across releases', () => {
+    // Changing the algorithm breaks every stored replay. If one of these fails,
+    // that is a breaking change and needs a major version bump.
+    const nums = createRandom(42)
+    expect(Array.from({ length: 5 }, () => nums.nextUint32())).toEqual([2581720956, 1925393290, 3661312704, 2876485805, 750819978])
+    const strs = createRandom('couchpotatoes')
+    expect(Array.from({ length: 5 }, () => strs.nextUint32())).toEqual([2239380034, 4283443426, 1681260359, 485919283, 3867758000])
+    expect(createRandom('seed').roll(6, 6)).toEqual([3, 5, 4, 1, 3, 1])
+    expect(createRandom('seed').shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])).toEqual([4, 7, 8, 1, 5, 10, 9, 6, 2, 3])
+  })
+
+  it('shuffle() is unbiased: every permutation of 4 items is about equally likely', () => {
+    const r = createRandom('fisher-yates')
+    const counts = new Map<string, number>()
+    const n = 48_000
+    for (let i = 0; i < n; i++) {
+      const key = r.shuffle([1, 2, 3, 4]).join('')
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+    }
+    expect(counts.size).toBe(24)
+    for (const c of counts.values()) expect(Math.abs(c - n / 24)).toBeLessThan((n / 24) * 0.1)
+  })
+
+  it('shuffle() handles empty and single-item arrays', () => {
+    const r = createRandom(1)
+    expect(r.shuffle([])).toEqual([])
+    expect(r.shuffle(['only'])).toEqual(['only'])
+  })
+
+  it('int() with equal bounds returns that value and int() accepts the full 32-bit range', () => {
+    const r = createRandom(8)
+    expect(r.int(7, 7)).toBe(7)
+    const x = r.int(0, 2 ** 32 - 1)
+    expect(x).toBeGreaterThanOrEqual(0)
+    expect(x).toBeLessThanOrEqual(2 ** 32 - 1)
+    expect(() => r.int(0, 2 ** 32)).toThrow(RangeError)
+  })
+
+  it('roll(0, n) is an empty roll', () => {
+    expect(createRandom(2).roll(0, 6)).toEqual([])
+  })
+
+  it('the engine source never calls Math.random()', () => {
+    const dir = new URL('../src/', import.meta.url)
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.ts'))) {
+      // Strip comments so the doc comment mentioning Math.random() is fine.
+      const code = readFileSync(new URL(file, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+      expect(code, file).not.toMatch(/Math\.random/)
+    }
   })
 })
