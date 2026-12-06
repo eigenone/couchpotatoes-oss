@@ -42,6 +42,7 @@ console.log(game.result) // { winners: [...] }
 
 - **`defineGame(def)`** describes a game: player count, `setup`, `moves`, optional `turn` config and `endIf`.
 - **Moves** receive a working copy of the state and mutate it. Return `invalid(reason)` to reject a move; a rejected move leaves no trace.
+- **Validation and legal moves**: `game.validate(name, ...args)` dry-runs a move and returns `{ ok }` or `{ ok: false, reason }` without changing anything. Add an optional `candidates({ state, player, numPlayers })` to your game that proposes moves worth trying, and `game.legalMoves()` returns the ones that pass the moves' own validation, ready for highlighting playable cards or driving a bot.
 - **Turns** pass automatically after `turn.movesPerTurn` moves (default 1), `clockwise` (default) or `counterclockwise`.
 - **Seeded randomness**: `random.d6()`, `random.roll(2, 6)`, `random.shuffle(items)`, `random.pick(items)`. The engine never uses `Math.random()`.
 - **Replays**: `replay(def, { numPlayers, seed, log })` rebuilds a game exactly from its seed and move log.

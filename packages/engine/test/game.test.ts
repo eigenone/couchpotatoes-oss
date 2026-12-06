@@ -108,3 +108,100 @@ describe('replay', () => {
     ).toThrow(/diverged at move 0/)
   })
 })
+
+/** Take-away: players alternate removing 1-3 stones; whoever takes the last stone wins. */
+const takeAway = defineGame({
+  name: 'Take Away',
+  players: { min: 2, max: 2 },
+  setup: () => ({ stones: 5 }),
+  moves: {
+    take: ({ state }, n: number) => {
+      if (!Number.isInteger(n) || n < 1 || n > 3) return invalid('Take 1, 2 or 3 stones')
+      if (n > state.stones) return invalid(`Only ${state.stones} stones left`)
+      state.stones -= n
+    },
+  },
+  candidates: () => [1, 2, 3].map((n) => ({ move: 'take', args: [n] })),
+  endIf: ({ state, numPlayers }) => (state.stones === 0 ? { winners: [numPlayers - 1] } : undefined),
+})
+
+describe('validate', () => {
+  it('reports whether a move would be accepted without changing anything', () => {
+    const g = createGame(takeAway, { numPlayers: 2, seed: 1 })
+    expect(g.validate('take', 2)).toEqual({ ok: true })
+    expect(g.validate('take', 4)).toEqual({ ok: false, reason: 'Take 1, 2 or 3 stones' })
+    expect(g.state).toEqual({ stones: 5 })
+    expect([g.currentPlayer, g.turn, g.log]).toEqual([0, 1, []])
+  })
+
+  it('does not consume the random sequence', () => {
+    const a = createGame(highCard, { numPlayers: 2, seed: 7 })
+    const b = createGame(highCard, { numPlayers: 2, seed: 7 })
+    a.validate('draw')
+    a.move('draw')
+    b.move('draw')
+    expect(a.state).toEqual(b.state)
+  })
+
+  it('rejects unknown moves and moves after the game is over', () => {
+    const g = createGame(takeAway, { numPlayers: 2, seed: 1 })
+    expect(g.validate('nope' as 'take', 1)).toEqual({ ok: false, reason: 'Unknown move "nope"' })
+    g.move('take', 3)
+    g.move('take', 2)
+    expect(g.validate('take', 1)).toEqual({ ok: false, reason: 'The game is over' })
+  })
+})
+
+describe('legalMoves', () => {
+  it('lists only the candidates that pass validation', () => {
+    const g = createGame(takeAway, { numPlayers: 2, seed: 1 })
+    expect(g.legalMoves()).toEqual([
+      { move: 'take', args: [1] },
+      { move: 'take', args: [2] },
+      { move: 'take', args: [3] },
+    ])
+    g.move('take', 3)
+    g.move('take', 1) // one stone left
+    expect(g.legalMoves()).toEqual([{ move: 'take', args: [1] }])
+  })
+
+  it('is empty once the game is over', () => {
+    const g = createGame(takeAway, { numPlayers: 2, seed: 1 })
+    g.move('take', 3)
+    g.move('take', 2)
+    expect(g.result).toEqual({ winners: [1] })
+    expect(g.legalMoves()).toEqual([])
+  })
+
+  it('depends on the current player', () => {
+    const g = createGame(
+      defineGame({
+        ...highCard,
+        candidates: ({ state, player }) => (state.hands[player]!.length === 0 ? [{ move: 'draw', args: [] }] : []),
+      }),
+      { numPlayers: 3, seed: 1 },
+    )
+    g.move('draw') // seat 0 has drawn; seat 1 has not
+    expect(g.currentPlayer).toBe(1)
+    expect(g.legalMoves()).toEqual([{ move: 'draw', args: [] }])
+  })
+
+  it('does not let callers mutate the proposed arguments or the game', () => {
+    const g = createGame(takeAway, { numPlayers: 2, seed: 1 })
+    g.legalMoves()[0]!.args.push(99)
+    expect(g.legalMoves()[0]!.args).toEqual([1])
+  })
+
+  it('throws a clear error when the game has no candidates', () => {
+    const g = createGame(highCard, { numPlayers: 2, seed: 1 })
+    expect(() => g.legalMoves()).toThrow(/does not define `candidates`/)
+  })
+
+  it('always agrees with move(): every legal move is accepted', () => {
+    const g = createGame(takeAway, { numPlayers: 2, seed: 1 })
+    while (!g.result) {
+      const [first] = g.legalMoves()
+      expect(g.move(first!.move as 'take', ...(first!.args as [number]))).toEqual({ ok: true })
+    }
+  })
+})

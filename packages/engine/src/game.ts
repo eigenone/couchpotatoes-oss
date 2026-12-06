@@ -45,12 +45,24 @@ export interface TurnConfig {
   movesPerTurn?: number
 }
 
+/** A move name plus the arguments to call it with. */
+export interface MoveCall {
+  move: string
+  args: unknown[]
+}
+
 export interface GameDefinition<S, M extends Record<string, MoveFn<S>>> {
   name: string
   players: { min: number; max: number }
   setup(ctx: { numPlayers: number; random: Random }): S
   moves: M
   turn?: TurnConfig
+  /**
+   * Propose every move worth trying for `player` (usually a superset of the legal ones).
+   * `legalMoves()` runs each proposal through the move's own validation and keeps the ones
+   * that pass, so rules live in one place. Required only if you want `legalMoves()`.
+   */
+  candidates?(ctx: { state: S; player: number; numPlayers: number }): MoveCall[]
   /** Checked after every successful move. Return a result to end the game. */
   endIf?(ctx: { state: S; numPlayers: number }): GameResult | undefined
 }
@@ -83,6 +95,16 @@ export interface Game<S, M extends Record<string, MoveFn<S>>> {
   /** Every successful move, in order. Together with the seed, this replays the game exactly. */
   readonly log: readonly LogEntry[]
   readonly result: GameResult | undefined
+  /**
+   * Dry-run a move as the current player: reports whether `move()` would accept it,
+   * without changing the state, turn, log or random sequence.
+   */
+  validate<K extends keyof M & string>(name: K, ...args: MoveArgs<M[K]>): MoveResult
+  /**
+   * Every legal move for the current player, in the order `candidates` proposed them.
+   * Empty once the game is over. Throws if the game definition has no `candidates`.
+   */
+  legalMoves(): MoveCall[]
   /** Make a move as the current player. */
   move<K extends keyof M & string>(name: K, ...args: MoveArgs<M[K]>): MoveResult
 }
@@ -113,7 +135,22 @@ export function createGame<S, M extends Record<string, MoveFn<S>>>(
   let result: GameResult | undefined
   const log: LogEntry[] = []
 
-  const fail = (reason: string): MoveResult => ({ ok: false, reason })
+  const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason })
+
+  /** Run a move against copies of the state and random sequence; commits nothing. */
+  const attempt = (
+    name: string,
+    args: unknown[],
+  ): { ok: true; draft: S; random: Random } | { ok: false; reason: string } => {
+    if (result) return fail('The game is over')
+    if (!Object.hasOwn(def.moves, name)) return fail(`Unknown move "${name}"`)
+    const moveFn = def.moves[name] as MoveFn<S>
+    const draft = structuredClone(state)
+    const random = createRandom(seed, rngState)
+    const outcome = moveFn({ state: draft, player: currentPlayer, numPlayers, random }, ...structuredClone(args))
+    if (isInvalid(outcome)) return fail(outcome.reason)
+    return { ok: true, draft, random }
+  }
 
   return {
     get state() { return structuredClone(state) },
@@ -123,16 +160,24 @@ export function createGame<S, M extends Record<string, MoveFn<S>>>(
     get log() { return log.map((e) => ({ ...e, args: structuredClone(e.args) })) },
     get result() { return result && { winners: [...result.winners] } },
 
-    move(name, ...args) {
-      if (result) return fail('The game is over')
-      if (!Object.hasOwn(def.moves, name)) return fail(`Unknown move "${name}"`)
-      const moveFn = def.moves[name] as MoveFn<S>
+    validate(name, ...args) {
+      const outcome = attempt(name, args)
+      return outcome.ok ? { ok: true } : outcome
+    },
 
-      // Run the move against copies so a rejected move leaves no trace.
-      const draft = structuredClone(state)
-      const random = createRandom(seed, rngState)
-      const outcome = moveFn({ state: draft, player: currentPlayer, numPlayers, random }, ...args)
-      if (isInvalid(outcome)) return fail(outcome.reason)
+    legalMoves() {
+      if (!def.candidates) throw new Error(`${def.name} does not define \`candidates\`, so its legal moves cannot be listed`)
+      if (result) return []
+      const proposals = def.candidates({ state: structuredClone(state), player: currentPlayer, numPlayers })
+      return proposals
+        .filter((c) => attempt(c.move, c.args).ok)
+        .map((c) => ({ move: c.move, args: structuredClone(c.args) }))
+    },
+
+    move(name, ...args) {
+      const outcome = attempt(name, args)
+      if (!outcome.ok) return outcome
+      const { draft, random } = outcome
 
       state = draft
       rngState = random.getState()

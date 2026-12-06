@@ -11,6 +11,7 @@ export {
   type InvalidMove,
   type LogEntry,
   type MoveArgs,
+  type MoveCall,
   type MoveContext,
   type MoveFn,
   type MoveResult,
