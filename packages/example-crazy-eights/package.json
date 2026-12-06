@@ -1,0 +1,17 @@
+{
+  "name": "@couchpotatoes/example-crazy-eights",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Crazy Eights, a public-domain card game built on @couchpotatoes/engine. Doubles as a starter template.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "play": "node dist/play.js"
+  },
+  "dependencies": {
+    "@couchpotatoes/engine": "0.0.1"
+  }
+}

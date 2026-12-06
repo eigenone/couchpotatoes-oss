@@ -1,0 +1,49 @@
+# Crazy Eights example
+
+A complete card game built on [`@couchpotatoes/engine`](../engine), small enough to read in one sitting and meant to be copied as a **starter template**. Crazy Eights is a public-domain, standard-52-card-deck game.
+
+## Rules
+
+- 2 to 4 players. Deal 7 cards each (5 each with three or four players). Flip one card to start the discard pile; the rest is the face-down stock.
+- On your turn, **play** a card that matches the top discard by **suit or rank**.
+- **8s are wild.** Play one on anything and name the suit the next player must match.
+- If you have no playable card, **draw** one card; your turn then ends. (You may not draw while holding a playable card.)
+- When the stock runs out, the discard pile (except its top card) is reshuffled into a new stock. If nothing can be drawn and you cannot play, you **pass**.
+- The first player to empty their hand wins. If nobody can ever move again, the player(s) with the fewest cards win.
+
+Simplified on purpose: no special cards besides the 8.
+
+## What it demonstrates
+
+| Engine feature | Where |
+|---|---|
+| State and `setup` with a seeded shuffle | `setup` in [`src/crazy-eights.ts`](src/crazy-eights.ts) |
+| Moves that reject with `invalid(reason)` | `play`, `draw`, `pass` |
+| Randomness inside a move (recycling the discard pile) | `draw` |
+| Turn order | default clockwise, one move per turn |
+| `candidates` and `game.legalMoves()` | bots and UI highlighting |
+| `endIf`, including a deadlock rule | `endIf` |
+| `replay()` from seed and move log | [`test/crazy-eights.test.ts`](test/crazy-eights.test.ts) |
+
+## Try it
+
+```sh
+npm ci
+npm run build
+npm run play -w @couchpotatoes/example-crazy-eights -- my-seed 3   # seed, then number of players
+```
+
+Bots pick random legal moves and print every move; the same seed always gives the same game.
+
+```ts
+import { createGame } from '@couchpotatoes/engine'
+import { crazyEights } from '@couchpotatoes/example-crazy-eights'
+
+const game = createGame(crazyEights, { numPlayers: 2, seed: 'game-night' })
+game.legalMoves()                // e.g. [{ move: 'play', args: [3] }, ...] or [{ move: 'draw', args: [] }]
+game.move('play', 0, 'hearts')   // second argument is only needed when playing an 8
+```
+
+## Using it as a template
+
+Copy this folder, rename the package, and replace `src/crazy-eights.ts` with your own `defineGame(...)`. The engine's state, turn and phase APIs are still under RFC ([#1](https://github.com/eigenone/couchpotatoes-oss/issues/1), [#2](https://github.com/eigenone/couchpotatoes-oss/issues/2)), so expect this example to change with them.

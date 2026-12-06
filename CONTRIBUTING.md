@@ -27,7 +27,7 @@ npm run typecheck   # type-check source and tests
 npm run build       # compile packages to dist/
 ```
 
-The code lives in `packages/`. Today that's just [`@couchpotatoes/engine`](packages/engine). CI runs type checks, the build and tests on every pull request.
+The code lives in `packages/`. Today that's [`@couchpotatoes/engine`](packages/engine) and a starter example, [`example-crazy-eights`](packages/example-crazy-eights). CI runs type checks, the build and tests on every pull request.
 
 ## Project website
 
