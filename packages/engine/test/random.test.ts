@@ -142,4 +142,24 @@ describe('createRandom', () => {
     expect(a).not.toBe(b)
     expect(createRandom(2 ** 32 - 1).nextUint32()).toBe(b)
   })
+
+  it('rejects a restore state that is not an integer from 0 to 2^32 - 1', () => {
+    for (const bad of [NaN, Infinity, -Infinity, 1.5, -1, 2 ** 32, 2 ** 53]) {
+      expect(() => createRandom(1, bad), String(bad)).toThrow(RangeError)
+    }
+    expect(() => createRandom(1, NaN)).toThrow(/state/)
+  })
+
+  it('restores from getState(), including the boundary states 0 and 2^32 - 1', () => {
+    const original = createRandom('save-me')
+    original.roll(5, 6)
+    const resumed = createRandom('save-me', original.getState())
+    expect(Array.from({ length: 10 }, () => resumed.nextUint32())).toEqual(
+      Array.from({ length: 10 }, () => original.nextUint32()),
+    )
+    for (const edge of [0, 2 ** 32 - 1]) {
+      expect(createRandom(1, edge).getState()).toBe(edge)
+      expect(createRandom(1, edge).nextUint32()).toBe(createRandom(2, edge).nextUint32())
+    }
+  })
 })

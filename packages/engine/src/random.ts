@@ -44,12 +44,17 @@ function hashSeed(seed: string): number {
  *
  * Numeric seeds must be integers from 0 to 2^32 - 1; anything else throws a
  * `RangeError` rather than aliasing another seed. Use a string seed for
- * arbitrary values.
+ * arbitrary values. The optional `state` (from `getState()`) is held to the
+ * same range, so a corrupted snapshot fails loudly instead of producing a
+ * degenerate sequence.
  */
 export function createRandom(seed: number | string, state?: number): Random {
   if (typeof seed === 'number' && !(Number.isInteger(seed) && seed >= 0 && seed < UINT32)) {
     // Coercing (`seed >>> 0`) would silently alias distinct seeds, e.g. 1 and 1.5, or -1 and 2^32 - 1.
     throw new RangeError(`createRandom() numeric seed must be an integer from 0 to ${UINT32 - 1}, got ${seed}`)
+  }
+  if (state !== undefined && !(Number.isInteger(state) && state >= 0 && state < UINT32)) {
+    throw new RangeError(`createRandom() state must be an integer from 0 to ${UINT32 - 1}, got ${state}`)
   }
   let s = state ?? (typeof seed === 'string' ? hashSeed(seed) : seed)
 

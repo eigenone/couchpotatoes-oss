@@ -64,6 +64,7 @@ random.pick(['rock', 'paper', 'scissors'])
 // Save and restore mid-game (for example in a snapshot):
 const saved = random.getState()
 const resumed = createRandom('game-night', saved) // continues the same sequence
+// state must be an integer from 0 to 2^32 - 1, otherwise createRandom throws a RangeError
 ```
 
 Inside a game, `setup` receives a `random` already seeded from `createGame(def, { seed })`.
