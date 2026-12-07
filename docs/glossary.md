@@ -37,8 +37,11 @@ An unordered or loosely ordered group of cards on the table, such as a discard p
 ### Player
 A person (or bot) taking part in a game. A player occupies a [seat](#seat), and the engine identifies them by that seat index.
 
+### Player view
+What one [player](#player) is allowed to know about a game: their filtered [state](#state) plus public info such as whose turn it is, the [move log](#move-log) and the result. A game defines `playerView(state, player)` (for example, an opponent's hand becomes a card count) and clients call `game.view(player)`. Games without one show everyone the full state. The [seed](#seed) is left out of every view until the game is over, so nobody can work out the deck order mid-game; afterwards it is included so seed plus log replays the game.
+
 ### Public vs private state
-*Public* state is information every player may see, such as the cards on the table. *Private* state is information only one player (or nobody) may see, such as a [hand](#hand) or the undrawn [deck](#deck). **(planned)** Today the engine keeps one state object and does not hide anything; filtering it per player is part of the [state model RFC (#1)](https://github.com/eigenone/couchpotatoes-oss/issues/1).
+*Public* state is information every player may see, such as the cards on the table. *Private* state is information only one player (or nobody) may see, such as a [hand](#hand) or the undrawn [deck](#deck). The engine keeps one state object and a game's `playerView` function decides what each player gets to see of it; see [player view](#player-view).
 
 ### Round
 **(planned)** A group of [turns](#turn) after which something resets or is scored, for example "everyone has played once". The engine counts turns only; rounds are covered by [#2](https://github.com/eigenone/couchpotatoes-oss/issues/2).

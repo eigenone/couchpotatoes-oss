@@ -230,3 +230,99 @@ describe('legalMoves', () => {
     }
   })
 })
+
+
+describe('player views', () => {
+  /** High Card with hidden information: you see your own hand and only the size of others' hands and the deck. */
+  type Hidden = { deck: number; hands: (Card[] | number)[] }
+  const hiddenHighCard = defineGame({
+    ...highCard,
+    playerView: (state, player): Hidden => ({
+      deck: state.deck.length,
+      hands: state.hands.map((h, seat) => (seat === player ? h : h.length)),
+    }),
+  })
+
+  it('returns the full state when the game defines no playerView', () => {
+    const g = createGame(highCard, { numPlayers: 2, seed: 5 })
+    expect(g.view(0).state).toEqual(g.state)
+    expect(g.view(1).state).toEqual(g.state)
+  })
+
+  it('filters the state per player when playerView is defined', () => {
+    const g = createGame(hiddenHighCard, { numPlayers: 3, seed: 5 })
+    g.move('draw')
+    g.move('draw')
+    const mine = g.state.hands[0]!
+    expect(g.view(0).state).toEqual({ deck: 50, hands: [mine, g.state.hands[1]!.length, 0] })
+    expect(g.view(1).state.hands[0]).toBe(1)
+    expect(g.view(1).state.hands[1]).toEqual(g.state.hands[1])
+  })
+
+  it('includes the public info a client needs', () => {
+    const g = createGame(hiddenHighCard, { numPlayers: 2, seed: 5 })
+    g.move('draw')
+    expect(g.view(1)).toMatchObject({ currentPlayer: 1, turn: 2, numPlayers: 2, result: undefined, log: g.log })
+  })
+
+  it('never mutates the real state, even if playerView mutates its copy', () => {
+    const mutating = defineGame({
+      ...highCard,
+      playerView: (state) => {
+        state.deck.length = 0
+        state.hands.length = 0
+        return state
+      },
+    })
+    const g = createGame(mutating, { numPlayers: 2, seed: 5 })
+    const before = g.state
+    g.view(0)
+    expect(g.state).toEqual(before)
+  })
+
+  it('does not alias the log or state between views', () => {
+    const g = createGame(highCard, { numPlayers: 2, seed: 5 })
+    g.move('draw')
+    const v = g.view(0)
+    v.log.length = 0
+    v.state.deck.length = 0
+    expect(g.view(0).log).toHaveLength(1)
+    expect(g.state.deck).toHaveLength(51)
+  })
+
+  it('rejects seats that do not exist', () => {
+    const g = createGame(highCard, { numPlayers: 2, seed: 5 })
+    expect(() => g.view(2)).toThrow(RangeError)
+    expect(() => g.view(-1)).toThrow(RangeError)
+    expect(() => g.view(0.5)).toThrow(RangeError)
+  })
+
+  it('keeps the seed out of every view until the game is over, then reveals it', () => {
+    const g = createGame(hiddenHighCard, { numPlayers: 2, seed: 'secret-seed' })
+    expect('seed' in g.view(0)).toBe(false)
+    g.move('draw')
+    for (const p of [0, 1]) expect(JSON.stringify(g.view(p))).not.toContain('secret-seed')
+    g.move('draw')
+    expect(g.result).toBeDefined()
+    expect(g.view(0).seed).toBe('secret-seed')
+    expect(g.view(1).seed).toBe('secret-seed')
+  })
+
+  it('reveals numeric seeds too, including 0', () => {
+    const g = createGame(highCard, { numPlayers: 2, seed: 0 })
+    expect(g.view(0).seed).toBeUndefined()
+    g.move('draw')
+    g.move('draw')
+    expect(g.view(0).seed).toBe(0)
+  })
+
+  it('lets a finished game be replayed from the revealed seed and log', () => {
+    const g = createGame(hiddenHighCard, { numPlayers: 4, seed: 'replay-me' })
+    for (let i = 0; i < 4; i++) g.move('draw')
+    const { seed, log } = g.view(2)
+    expect(seed).toBe('replay-me')
+    const copy = replay(hiddenHighCard, { numPlayers: 4, seed: seed!, log })
+    expect(copy.state).toEqual(g.state)
+    expect(copy.result).toEqual(g.result)
+  })
+})

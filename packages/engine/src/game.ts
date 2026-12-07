@@ -56,7 +56,7 @@ export interface MoveCall {
   args: unknown[]
 }
 
-export interface GameDefinition<S, M extends Record<string, MoveFn<S>>> {
+export interface GameDefinition<S, M extends Record<string, MoveFn<S>>, V = never> {
   name: string
   players: { min: number; max: number }
   setup(ctx: { numPlayers: number; random: Random }): S
@@ -68,12 +68,24 @@ export interface GameDefinition<S, M extends Record<string, MoveFn<S>>> {
    * that pass, so rules live in one place. Required only if you want `legalMoves()`.
    */
   candidates?(ctx: { state: S; player: number; numPlayers: number }): MoveCall[]
+  /**
+   * What `player` may see of `state`, e.g. an opponent's hand reduced to a card count.
+   * Receives a copy it may mutate or replace. Omit it for perfect-information games,
+   * where every player sees the full state. Used by `game.view(player)`.
+   */
+  playerView?(state: S, player: number): V
   /** Checked after every successful move. Return a result to end the game. */
   endIf?(ctx: { state: S; numPlayers: number }): GameResult | undefined
 }
 
 /** Identity function that gives you full type inference for a game definition. */
-export function defineGame<S, M extends Record<string, MoveFn<S>>>(def: GameDefinition<S, M>): GameDefinition<S, M> {
+export function defineGame<S, M extends Record<string, MoveFn<S>>>(
+  def: GameDefinition<S, M>,
+): GameDefinition<S, M>
+export function defineGame<S, M extends Record<string, MoveFn<S>>, V>(
+  def: GameDefinition<S, M, V> & { playerView: (state: S, player: number) => V },
+): GameDefinition<S, M, V>
+export function defineGame(def: GameDefinition<any, any, any>): GameDefinition<any, any, any> {
   return def
 }
 
@@ -92,7 +104,23 @@ export interface GameOptions {
   seed: number | string
 }
 
-export interface Game<S, M extends Record<string, MoveFn<S>>> {
+/** `V` is the game's `playerView` result type; `never` (the default) means the full state `S`. */
+export type ViewState<S, V> = [V] extends [never] ? S : V
+
+/** What one player is allowed to know about a game right now. */
+export interface PlayerView<T> {
+  /** The game's `playerView(state, player)`, or the full state if it defines none. */
+  state: T
+  currentPlayer: number
+  turn: number
+  numPlayers: number
+  log: LogEntry[]
+  result: GameResult | undefined
+  /** Present only once the game is over, so seed + `log` replays the finished game. Never revealed mid-game. */
+  seed?: number | string
+}
+
+export interface Game<S, M extends Record<string, MoveFn<S>>, V = never> {
   /** A copy of the current state. Mutating it does not affect the game. */
   readonly state: S
   readonly currentPlayer: number
@@ -112,14 +140,20 @@ export interface Game<S, M extends Record<string, MoveFn<S>>> {
    * Empty once the game is over. Throws if the game definition has no `candidates`.
    */
   legalMoves(): MoveCall[]
+  /**
+   * What `player` may see: their filtered state plus the public info a client needs.
+   * The seed and random state are never included while the game is in progress; once it
+   * is over the seed is included so seed + log replays the game.
+   */
+  view(player: number): PlayerView<ViewState<S, V>>
   /** Make a move as the current player. */
   move<K extends keyof M & string>(name: K, ...args: MoveArgs<M[K]>): MoveResult
 }
 
-export function createGame<S, M extends Record<string, MoveFn<S>>>(
-  def: GameDefinition<S, M>,
+export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
+  def: GameDefinition<S, M, V>,
   options: GameOptions,
-): Game<S, M> {
+): Game<S, M, V> {
   const { numPlayers, seed } = options
   if (!Number.isInteger(numPlayers) || numPlayers < def.players.min || numPlayers > def.players.max) {
     throw new RangeError(`${def.name} needs ${def.players.min}-${def.players.max} players, got ${numPlayers}`)
@@ -182,6 +216,23 @@ export function createGame<S, M extends Record<string, MoveFn<S>>>(
         .map((c) => ({ move: c.move, args: structuredClone(c.args) }))
     },
 
+    view(player) {
+      if (!Number.isInteger(player) || player < 0 || player >= numPlayers) {
+        throw new RangeError(`player must be a seat from 0 to ${numPlayers - 1}, got ${player}`)
+      }
+      const copy = structuredClone(state)
+      const view: PlayerView<ViewState<S, V>> = {
+        state: def.playerView ? (def.playerView(copy, player) as ViewState<S, V>) : (copy as unknown as ViewState<S, V>),
+        currentPlayer,
+        turn,
+        numPlayers,
+        log: log.map((e) => ({ ...e, args: structuredClone(e.args) })),
+        result: result && { winners: [...result.winners] },
+      }
+      if (result) view.seed = seed
+      return view
+    },
+
     move(name, ...args) {
       const outcome = attempt(name, args)
       if (!outcome.ok) return outcome
@@ -206,10 +257,10 @@ export function createGame<S, M extends Record<string, MoveFn<S>>>(
  * Rebuild a game from its seed and move log. Because all randomness is seeded,
  * the result is identical to the original game.
  */
-export function replay<S, M extends Record<string, MoveFn<S>>>(
-  def: GameDefinition<S, M>,
+export function replay<S, M extends Record<string, MoveFn<S>>, V = never>(
+  def: GameDefinition<S, M, V>,
   options: GameOptions & { log: readonly LogEntry[] },
-): Game<S, M> {
+): Game<S, M, V> {
   const game = createGame(def, options)
   for (const [i, entry] of options.log.entries()) {
     if (entry.player !== game.currentPlayer) {

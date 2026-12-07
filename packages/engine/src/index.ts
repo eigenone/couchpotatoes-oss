@@ -15,6 +15,8 @@ export {
   type MoveContext,
   type MoveFn,
   type MoveResult,
+  type PlayerView,
+  type ViewState,
   type TurnConfig,
 } from './game.js'
 export { playRandomGame, type Playout, type PlayoutOptions } from './playout.js'
