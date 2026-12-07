@@ -46,6 +46,7 @@ console.log(game.result) // { winners: [...] }
 - **Turns** pass automatically after `turn.movesPerTurn` moves (default 1), `clockwise` (default) or `counterclockwise`.
 - **Seeded randomness**: `random.d6()`, `random.roll(2, 6)`, `random.shuffle(items)`, `random.pick(items)`. The engine never uses `Math.random()`.
 - **Replays**: `replay(def, { numPlayers, seed, log })` rebuilds a game exactly from its seed and move log.
+- **Random playouts**: `playRandomGame(def, { numPlayers, seed, maxMoves? })` plays a game by picking uniformly among `legalMoves()` with its own seeded stream, and returns `{ game, outcome }` where `outcome` is `"finished"`, `"stuck"` (no legal moves) or `"max-moves"` (default limit 10,000). The same seed gives the same game, and `game.log` works with `replay()`. Use it to fuzz rules and assert that games always terminate.
 
 ## Randomness
 

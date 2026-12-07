@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Engine randomness: pinned-sequence tests so saved seeds replay identically across releases, a shuffle unbiasedness test, edge-case tests, and a Randomness section in the engine README ([#3](https://github.com/eigenone/couchpotatoes-oss/issues/3)).
 - Engine: `game.validate()` dry-runs a move, and games can define `candidates` so `game.legalMoves()` lists every legal move for the current player ([#4](https://github.com/eigenone/couchpotatoes-oss/issues/4)).
 - `@couchpotatoes/example-crazy-eights`: a complete public-domain card game (state, turns, seeded shuffles, move validation, `legalMoves()`, replay) with a rules write-up and a bot demo (`npm run play`), meant as a starter template ([#7](https://github.com/eigenone/couchpotatoes-oss/issues/7)).
+- Engine: `playRandomGame()` plays a seeded random game to the end using `legalMoves()`, for fuzzing rules and checking that games terminate ([#20](https://github.com/eigenone/couchpotatoes-oss/issues/20)).
 
 ### Fixed
 - `createRandom(seed, state)` now throws a `RangeError` when the restore `state` is not an integer in `[0, 2^32 - 1]` instead of silently producing a degenerate sequence ([#19](https://github.com/eigenone/couchpotatoes-oss/issues/19)).

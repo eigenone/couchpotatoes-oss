@@ -17,4 +17,5 @@ export {
   type MoveResult,
   type TurnConfig,
 } from './game.js'
+export { playRandomGame, type Playout, type PlayoutOptions } from './playout.js'
 export { standardDeck, type Card, type Rank, type Suit } from './deck.js'
