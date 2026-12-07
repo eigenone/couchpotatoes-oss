@@ -137,7 +137,9 @@
       radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--felt) 85%, #fff) 0%, var(--felt) 70%);
       box-shadow: inset 0 0 0 10px color-mix(in srgb, var(--felt) 70%, #000), var(--shadow); overflow: hidden; }
     .pcard { position: absolute; width: 30%; aspect-ratio: 5 / 7; background: var(--card); border-radius: 10px; box-shadow: 0 8px 20px -6px rgba(0,0,0,.45); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; color: var(--accent); font-size: clamp(22px, 4vw, 36px); transition: transform .4s cubic-bezier(.22,1,.36,1); }
-    .pcard small { position: absolute; top: 8px; left: 10px; font-size: 14px; }
+    /* Rank and suit are generated content so the decorative faces add no text to the button's content (its accessible name stays the aria-label). */
+    .pcard::before { content: attr(data-rank); position: absolute; top: 8px; left: 10px; font-size: 14px; }
+    .pcard::after { content: attr(data-suit); }
     .pcard.c1 { left: 14%; top: 18%; transform: rotate(-14deg); }
     .pcard.c2 { left: 35%; top: 12%; transform: rotate(-2deg); color: var(--ink); }
     .pcard.c3 { left: 56%; top: 18%; transform: rotate(11deg); }
@@ -284,9 +286,9 @@
         </div>
         <div class="table-wrap">
           <button class="table" type="button" id="table" aria-label="Game table with cards, dice and tokens. Press to deal new cards and roll the dice.">
-            <span class="pcard c1" aria-hidden="true"><small>A</small>♥</span>
-            <span class="pcard c2" aria-hidden="true" style="color:var(--ink)"><small>K</small>♠</span>
-            <span class="pcard c3" aria-hidden="true"><small>7</small>♦</span>
+            <span class="pcard c1" aria-hidden="true" data-rank="A" data-suit="♥"></span>
+            <span class="pcard c2" aria-hidden="true" style="color:var(--ink)" data-rank="K" data-suit="♠"></span>
+            <span class="pcard c3" aria-hidden="true" data-rank="7" data-suit="♦"></span>
             <span class="die d1" aria-hidden="true"></span>
             <span class="die d2" aria-hidden="true"></span>
             <span class="token t1" aria-hidden="true"></span><span class="token t2" aria-hidden="true"></span><span class="token t3" aria-hidden="true"></span>
@@ -488,7 +490,7 @@
           do { card = RANKS[rnd(13)] + SUITS[rnd(4)]; } while (seen[card]);
           seen[card] = true; dealt.push(card);
           var suit = card.slice(-1), rank = card.slice(0, -1);
-          c.innerHTML = '<small>' + rank + '</small>' + suit;
+          c.setAttribute('data-rank', rank); c.setAttribute('data-suit', suit);
           c.style.color = (suit === '♥' || suit === '♦') ? 'var(--accent)' : 'var(--ink)';
         });
         table.classList.remove('rolling'); void table.offsetWidth; table.classList.add('rolling');
