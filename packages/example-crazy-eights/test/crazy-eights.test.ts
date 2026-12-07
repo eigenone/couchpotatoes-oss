@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGame, replay, type Card } from '@couchpotatoes/engine'
+import { createGame, playRandomGame, replay, type Card } from '@couchpotatoes/engine'
 import { crazyEights, type CrazyEightsState } from '../src/index.js'
 
 const c = (rank: Card['rank'], suit: Card['suit']): Card => ({ rank, suit })
@@ -166,33 +166,22 @@ describe('legalMoves', () => {
 })
 
 describe('full games', () => {
-  /** Always play the first legal move. */
-  function autoplay(seed: number, numPlayers: number) {
-    const game = createGame(crazyEights, { numPlayers, seed })
-    let moves = 0
-    while (!game.result && moves++ < 2000) {
-      const [m] = game.legalMoves()
-      expect(m).toBeDefined()
-      const res = (game.move as (n: string, ...a: unknown[]) => { ok: boolean })(m!.move, ...m!.args)
-      expect(res.ok).toBe(true)
-    }
-    return game
-  }
-
   it('always terminates with a winner and conserves all 52 cards', () => {
-    for (const players of [2, 3, 4]) {
-      for (let seed = 0; seed < 25; seed++) {
-        const game = autoplay(seed, players)
-        expect(game.result?.winners.length).toBeGreaterThan(0)
-        const s = game.state
-        expect(s.stock.length + s.discard.length + s.hands.flat().length).toBe(52)
-      }
+    for (let seed = 0; seed < 100; seed++) {
+      const numPlayers = 2 + (seed % 3)
+      const { game, outcome } = playRandomGame(crazyEights, { numPlayers, seed })
+      expect(outcome, `seed ${seed}, ${numPlayers} players`).toBe('finished')
+      expect(game.result?.winners.length).toBeGreaterThan(0)
+      const s = game.state
+      expect(s.stock.length + s.discard.length + s.hands.flat().length).toBe(52)
     }
   })
 
   it('replays exactly from the seed and log', () => {
-    const game = autoplay(7, 3)
-    const again = replay(crazyEights, { numPlayers: 3, seed: 7, log: game.log })
+    const options = { numPlayers: 3, seed: 7 }
+    const { game, outcome } = playRandomGame(crazyEights, options)
+    expect(outcome).toBe('finished')
+    const again = replay(crazyEights, { ...options, log: game.log })
     expect(again.state).toEqual(game.state)
     expect(again.result).toEqual(game.result)
   })
