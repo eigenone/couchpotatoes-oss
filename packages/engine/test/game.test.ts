@@ -68,7 +68,7 @@ describe('createGame', () => {
   it('rejects unknown moves', () => {
     const g = createGame(highCard, { numPlayers: 2, seed: 1 })
     // @ts-expect-error: "cheat" is not a move
-    expect(g.move('cheat')).toEqual({ ok: false, reason: 'Unknown move "cheat"' })
+    expect(g.move('cheat')).toEqual({ ok: false, reason: 'Unknown move "cheat"', code: 'unknown-move' })
   })
 
   it('ends the game and blocks further moves', () => {
@@ -77,7 +77,7 @@ describe('createGame', () => {
     expect(g.result).toBeUndefined()
     g.move('draw')
     expect(g.result?.winners.length).toBeGreaterThan(0)
-    expect(g.move('peek', 0)).toEqual({ ok: false, reason: 'The game is over' })
+    expect(g.move('peek', 0)).toEqual({ ok: false, reason: 'The game is over', code: 'game-over' })
   })
 
   it('does not leak internal state', () => {
@@ -145,10 +145,35 @@ describe('validate', () => {
 
   it('rejects unknown moves and moves after the game is over', () => {
     const g = createGame(takeAway, { numPlayers: 2, seed: 1 })
-    expect(g.validate('nope' as 'take', 1)).toEqual({ ok: false, reason: 'Unknown move "nope"' })
+    expect(g.validate('nope' as 'take', 1)).toEqual({ ok: false, reason: 'Unknown move "nope"', code: 'unknown-move' })
     g.move('take', 3)
     g.move('take', 2)
-    expect(g.validate('take', 1)).toEqual({ ok: false, reason: 'The game is over' })
+    expect(g.validate('take', 1)).toEqual({ ok: false, reason: 'The game is over', code: 'game-over' })
+  })
+})
+
+describe('error codes', () => {
+  const coded = defineGame({
+    name: 'Coded',
+    players: { min: 1, max: 2 },
+    setup: () => ({}),
+    moves: {
+      plain: () => invalid('Nope'),
+      tagged: () => invalid('Not allowed right now', 'not-allowed'),
+    },
+  })
+
+  it('passes a move\'s code through move() and validate()', () => {
+    const g = createGame(coded, { numPlayers: 1, seed: 1 })
+    expect(g.move('tagged')).toEqual({ ok: false, reason: 'Not allowed right now', code: 'not-allowed' })
+    expect(g.validate('tagged')).toEqual({ ok: false, reason: 'Not allowed right now', code: 'not-allowed' })
+  })
+
+  it('omits the code when a move does not give one', () => {
+    const g = createGame(coded, { numPlayers: 1, seed: 1 })
+    const res = g.move('plain')
+    expect(res).toEqual({ ok: false, reason: 'Nope' })
+    expect('code' in res).toBe(false)
   })
 })
 

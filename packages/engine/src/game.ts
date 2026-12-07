@@ -10,11 +10,16 @@ import { createRandom, type Random } from './random.js'
 export interface InvalidMove {
   readonly invalid: true
   readonly reason: string
+  /** Optional stable, machine-readable identifier, e.g. `'not-your-turn'`. */
+  readonly code?: string
 }
 
-/** Reject a move with a human-readable reason. */
-export function invalid(reason: string): InvalidMove {
-  return { invalid: true, reason }
+/**
+ * Reject a move with a human-readable reason and, optionally, a stable `code`
+ * that UIs and bots can branch on without parsing the reason text.
+ */
+export function invalid(reason: string, code?: string): InvalidMove {
+  return code === undefined ? { invalid: true, reason } : { invalid: true, reason, code }
 }
 
 function isInvalid(value: unknown): value is InvalidMove {
@@ -78,7 +83,9 @@ export interface LogEntry {
   args: unknown[]
 }
 
-export type MoveResult = { ok: true } | { ok: false; reason: string }
+/** `code` is `'game-over'` / `'unknown-move'` for engine rejections, or whatever the move passed to `invalid()`. */
+export type MoveFailure = { ok: false; reason: string; code?: string }
+export type MoveResult = { ok: true } | MoveFailure
 
 export interface GameOptions {
   numPlayers: number
@@ -135,20 +142,21 @@ export function createGame<S, M extends Record<string, MoveFn<S>>>(
   let result: GameResult | undefined
   const log: LogEntry[] = []
 
-  const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason })
+  const fail = (reason: string, code?: string): MoveFailure =>
+    code === undefined ? { ok: false, reason } : { ok: false, reason, code }
 
   /** Run a move against copies of the state and random sequence; commits nothing. */
   const attempt = (
     name: string,
     args: unknown[],
-  ): { ok: true; draft: S; random: Random } | { ok: false; reason: string } => {
-    if (result) return fail('The game is over')
-    if (!Object.hasOwn(def.moves, name)) return fail(`Unknown move "${name}"`)
+  ): { ok: true; draft: S; random: Random } | MoveFailure => {
+    if (result) return fail('The game is over', 'game-over')
+    if (!Object.hasOwn(def.moves, name)) return fail(`Unknown move "${name}"`, 'unknown-move')
     const moveFn = def.moves[name] as MoveFn<S>
     const draft = structuredClone(state)
     const random = createRandom(seed, rngState)
     const outcome = moveFn({ state: draft, player: currentPlayer, numPlayers, random }, ...structuredClone(args))
-    if (isInvalid(outcome)) return fail(outcome.reason)
+    if (isInvalid(outcome)) return fail(outcome.reason, outcome.code)
     return { ok: true, draft, random }
   }
 
