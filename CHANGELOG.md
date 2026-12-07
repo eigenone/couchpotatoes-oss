@@ -18,6 +18,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `createRandom` now throws a `RangeError` for numeric seeds that are not integers in `[0, 2^32 - 1]` instead of silently aliasing another seed ([#18](https://github.com/eigenone/couchpotatoes-oss/issues/18)).
 - Website accessibility: small accent text and code comments now meet WCAG AA contrast in both themes, the nav and footer links are labelled `nav` landmarks, the code sample is keyboard-scrollable, FAQ links are underlined, and the nav no longer overflows at 320px ([#9](https://github.com/eigenone/couchpotatoes-oss/issues/9)).
 - Website: the interactive game table's playing-card faces no longer add text that contradicts its accessible name (axe `label-content-name-mismatch`); the home page now scans clean in axe-core in both themes ([#9](https://github.com/eigenone/couchpotatoes-oss/issues/9)).
+- Website: the 404 page's button now uses dark ink on the accent colour in dark mode (5.9:1 instead of 3.1:1), matching the home page ([#23](https://github.com/eigenone/couchpotatoes-oss/issues/23)).
  - 2026-11-15
 
 ### Added
