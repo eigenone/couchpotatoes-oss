@@ -49,8 +49,20 @@ export interface GameResult {
   winners: number[]
 }
 
+export type TurnOrderFn<S> = (
+  state: S,
+  ctx: { currentPlayer: number; numPlayers: number; turn: number },
+) => number
+
 export interface TurnConfig {
-  order?: 'clockwise' | 'counterclockwise'
+  /**
+   * Who plays next. `'clockwise'` (default) and `'counterclockwise'` rotate by seat; a function
+   * returns the next seat for dynamic orders such as skips and reversals. It is called when a
+   * turn ends (not when the game ends) with the post-move working state, which it may update
+   * (for example to clear a skip flag); changes are committed with the move. Returning anything
+   * but an integer seat in `[0, numPlayers)` throws a `RangeError` and the move is not committed.
+   */
+  order?: 'clockwise' | 'counterclockwise' | TurnOrderFn<any>
   /**
    * Moves each player makes before the turn passes. Defaults to 1. Use `Infinity` for
    * open-ended turns that a move ends itself by calling `endTurn()`.
@@ -168,7 +180,8 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
   }
 
   const movesPerTurn = def.turn?.movesPerTurn ?? 1
-  const step = def.turn?.order === 'counterclockwise' ? -1 : 1
+  const order = def.turn?.order
+  const step = order === 'counterclockwise' ? -1 : 1
   if (movesPerTurn !== Infinity && (!Number.isInteger(movesPerTurn) || movesPerTurn < 1)) {
     throw new RangeError(`turn.movesPerTurn must be a positive integer or Infinity, got ${movesPerTurn}`)
   }
@@ -250,15 +263,30 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
       if (!outcome.ok) return outcome
       const { draft, random, endTurn } = outcome
 
+      const nextResult = def.endIf?.({ state: structuredClone(draft), numPlayers })
+      const turnEnds = !nextResult && (movesThisTurn + 1 >= movesPerTurn || endTurn)
+      let nextPlayer = currentPlayer
+      if (turnEnds) {
+        if (typeof order === 'function') {
+          nextPlayer = order(draft, { currentPlayer, numPlayers, turn })
+          if (!Number.isInteger(nextPlayer) || nextPlayer < 0 || nextPlayer >= numPlayers) {
+            throw new RangeError(`turn.order must return a seat in [0, ${numPlayers - 1}], got ${nextPlayer}`)
+          }
+        } else {
+          nextPlayer = (((currentPlayer + step) % numPlayers) + numPlayers) % numPlayers
+        }
+      }
+
       state = draft
       rngState = random.getState()
       log.push({ player: currentPlayer, move: name, args: structuredClone(args) })
-
-      result = def.endIf?.({ state: structuredClone(state), numPlayers })
-      if (!result && (++movesThisTurn >= movesPerTurn || endTurn)) {
+      result = nextResult
+      if (turnEnds) {
         movesThisTurn = 0
-        currentPlayer = (((currentPlayer + step) % numPlayers) + numPlayers) % numPlayers
+        currentPlayer = nextPlayer
         turn++
+      } else if (!result) {
+        movesThisTurn++
       }
       return { ok: true }
     },

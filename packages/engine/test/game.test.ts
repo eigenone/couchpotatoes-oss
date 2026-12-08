@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGame, defineGame, invalid, replay, standardDeck, type Card } from '../src/index.js'
+import { createGame, defineGame, invalid, replay, standardDeck, type Card, type TurnConfig, type TurnOrderFn } from '../src/index.js'
 
 /** High Card: everyone draws one card; the highest rank wins (Ace high). Public domain. */
 const highCard = defineGame({
@@ -437,6 +437,100 @@ describe('endTurn()', () => {
   it('rejects movesPerTurn values that are neither a positive integer nor Infinity', () => {
     for (const movesPerTurn of [0, -1, 1.5, NaN, -Infinity]) {
       expect(() => createGame({ ...counter, turn: { movesPerTurn } }, { numPlayers: 2, seed: 1 })).toThrow(RangeError)
+    }
+  })
+})
+
+describe('custom turn order', () => {
+  // Each move records who played; "skip" makes the next seat lose their turn, "reverse" flips direction.
+  type S = { direction: 1 | -1; skipNext: boolean }
+  const skipAndReverse: TurnOrderFn<S> = (state, { currentPlayer, numPlayers }) => {
+    const hop = state.skipNext ? 2 : 1
+    state.skipNext = false
+    return (((currentPlayer + state.direction * hop) % numPlayers) + numPlayers) % numPlayers
+  }
+  const makeGame = (turn: TurnConfig, endIf?: () => { winners: number[] }) => defineGame({
+    name: 'ordered',
+    players: { min: 2, max: 5 },
+    setup: (): S => ({ direction: 1, skipNext: false }),
+    turn,
+    ...(endIf ? { endIf } : {}),
+    moves: {
+      play: () => {},
+      skip: ({ state }: { state: S }) => { state.skipNext = true },
+      reverse: ({ state }: { state: S }) => { state.direction = state.direction === 1 ? -1 : 1 },
+    },
+  })
+
+  const ordered = makeGame({ order: skipAndReverse })
+
+  const seats = (names: Array<'play' | 'skip' | 'reverse'>, numPlayers = 4) => {
+    const game = createGame(ordered, { numPlayers, seed: 1 })
+    const seen: number[] = []
+    for (const name of names) {
+      seen.push(game.currentPlayer)
+      expect(game.move(name)).toEqual({ ok: true })
+    }
+    return { game, seen }
+  }
+
+  it('passes the turn to the seat the function returns', () => {
+    expect(seats(['play', 'play', 'play', 'play', 'play']).seen).toEqual([0, 1, 2, 3, 0])
+  })
+
+  it('can skip a player', () => {
+    const { game, seen } = seats(['skip', 'play'])
+    expect(seen).toEqual([0, 2]) // seat 1 is skipped
+    expect(game.currentPlayer).toBe(3)
+  })
+
+  it('can reverse direction', () => {
+    const { game, seen } = seats(['play', 'reverse', 'play'])
+    expect(seen).toEqual([0, 1, 0]) // seat 1 reverses, so play goes back to seat 0
+    expect(game.currentPlayer).toBe(3)
+  })
+
+  it('does not call the function when the turn stays with the same player', () => {
+    const calls: number[] = []
+    const game = createGame(
+      makeGame({ movesPerTurn: 2, order: (_s, ctx) => { calls.push(ctx.turn); return (ctx.currentPlayer + 1) % ctx.numPlayers } }),
+      { numPlayers: 2, seed: 1 },
+    )
+    game.move('play')
+    expect(calls).toEqual([])
+    game.move('play')
+    expect(calls).toEqual([1])
+    expect(game.currentPlayer).toBe(1)
+  })
+
+  it('does not advance the order when the move ends the game', () => {
+    const calls: number[] = []
+    const game = createGame(
+      makeGame({ order: () => { calls.push(1); return 1 } }, () => ({ winners: [0] })),
+      { numPlayers: 2, seed: 1 },
+    )
+    game.move('play')
+    expect(calls).toEqual([])
+    expect(game.currentPlayer).toBe(0)
+  })
+
+  it('persists state changes made by the order function and replays deterministically', () => {
+    const { game } = seats(['skip', 'play', 'reverse', 'play', 'play'])
+    const copy = replay(ordered, { numPlayers: 4, seed: 1, log: game.log })
+    expect(copy.currentPlayer).toBe(game.currentPlayer)
+    expect(copy.state).toEqual(game.state)
+    expect(copy.turn).toBe(game.turn)
+  })
+
+  it('rejects an order function that returns an invalid seat', () => {
+    for (const bad of [-1, 2, 0.5, NaN]) {
+      const game = createGame(
+        makeGame({ order: () => bad }),
+        { numPlayers: 2, seed: 1 },
+      )
+      expect(() => game.move('play')).toThrow(RangeError)
+      expect(game.currentPlayer).toBe(0)
+      expect(game.log).toEqual([])
     }
   })
 })

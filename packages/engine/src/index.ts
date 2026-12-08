@@ -18,6 +18,7 @@ export {
   type PlayerView,
   type ViewState,
   type TurnConfig,
+  type TurnOrderFn,
 } from './game.js'
 export { playRandomGame, type Playout, type PlayoutOptions } from './playout.js'
 export { standardDeck, type Card, type Rank, type Suit } from './deck.js'

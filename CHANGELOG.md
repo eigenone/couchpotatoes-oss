@@ -16,6 +16,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Engine: optional `playerView(state, player)` in `defineGame` and `game.view(player)` return a per-player view (filtered state plus current player, turn, log and result). The seed is never included while a game is in progress and is revealed once it is over, so seed + log replays the finished game ([#24](https://github.com/eigenone/couchpotatoes-oss/issues/24)).
 - Crazy Eights defines `playerView`: each seat sees its own hand, while opponents' hands and the draw pile are reduced to counts ([#24](https://github.com/eigenone/couchpotatoes-oss/issues/24)).
 - Engine: moves can call `endTurn()` to end the current turn early, and `turn.movesPerTurn` accepts `Infinity` for open-ended turns that a move ends itself ([#25](https://github.com/eigenone/couchpotatoes-oss/issues/25)).
+- Engine: `turn.order` accepts a function `(state, { currentPlayer, numPlayers, turn }) => seat` for dynamic turn orders such as skips and reversals ([#25](https://github.com/eigenone/couchpotatoes-oss/issues/25)).
 
 ### Fixed
 - `createRandom(seed, state)` now throws a `RangeError` when the restore `state` is not an integer in `[0, 2^32 - 1]` instead of silently producing a degenerate sequence ([#19](https://github.com/eigenone/couchpotatoes-oss/issues/19)).
