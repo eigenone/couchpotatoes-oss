@@ -33,6 +33,11 @@ export interface MoveContext<S> {
   player: number
   numPlayers: number
   random: Random
+  /**
+   * End the current turn after this move instead of waiting for `turn.movesPerTurn`.
+   * Has no effect if the move is rejected with `invalid()`, or if the move ends the game.
+   */
+  endTurn(): void
 }
 
 export type MoveFn<S> = (ctx: MoveContext<S>, ...args: any[]) => void | InvalidMove
@@ -46,7 +51,10 @@ export interface GameResult {
 
 export interface TurnConfig {
   order?: 'clockwise' | 'counterclockwise'
-  /** Moves each player makes before the turn passes. Defaults to 1. */
+  /**
+   * Moves each player makes before the turn passes. Defaults to 1. Use `Infinity` for
+   * open-ended turns that a move ends itself by calling `endTurn()`.
+   */
   movesPerTurn?: number
 }
 
@@ -161,8 +169,8 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
 
   const movesPerTurn = def.turn?.movesPerTurn ?? 1
   const step = def.turn?.order === 'counterclockwise' ? -1 : 1
-  if (!Number.isInteger(movesPerTurn) || movesPerTurn < 1) {
-    throw new RangeError(`turn.movesPerTurn must be a positive integer, got ${movesPerTurn}`)
+  if (movesPerTurn !== Infinity && (!Number.isInteger(movesPerTurn) || movesPerTurn < 1)) {
+    throw new RangeError(`turn.movesPerTurn must be a positive integer or Infinity, got ${movesPerTurn}`)
   }
 
   let rngState = createRandom(seed).getState()
@@ -183,15 +191,19 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
   const attempt = (
     name: string,
     args: unknown[],
-  ): { ok: true; draft: S; random: Random } | MoveFailure => {
+  ): { ok: true; draft: S; random: Random; endTurn: boolean } | MoveFailure => {
     if (result) return fail('The game is over', 'game-over')
     if (!Object.hasOwn(def.moves, name)) return fail(`Unknown move "${name}"`, 'unknown-move')
     const moveFn = def.moves[name] as MoveFn<S>
     const draft = structuredClone(state)
     const random = createRandom(seed, rngState)
-    const outcome = moveFn({ state: draft, player: currentPlayer, numPlayers, random }, ...structuredClone(args))
+    let endTurn = false
+    const outcome = moveFn(
+      { state: draft, player: currentPlayer, numPlayers, random, endTurn: () => { endTurn = true } },
+      ...structuredClone(args),
+    )
     if (isInvalid(outcome)) return fail(outcome.reason, outcome.code)
-    return { ok: true, draft, random }
+    return { ok: true, draft, random, endTurn }
   }
 
   return {
@@ -236,14 +248,14 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
     move(name, ...args) {
       const outcome = attempt(name, args)
       if (!outcome.ok) return outcome
-      const { draft, random } = outcome
+      const { draft, random, endTurn } = outcome
 
       state = draft
       rngState = random.getState()
       log.push({ player: currentPlayer, move: name, args: structuredClone(args) })
 
       result = def.endIf?.({ state: structuredClone(state), numPlayers })
-      if (!result && ++movesThisTurn >= movesPerTurn) {
+      if (!result && (++movesThisTurn >= movesPerTurn || endTurn)) {
         movesThisTurn = 0
         currentPlayer = (((currentPlayer + step) % numPlayers) + numPlayers) % numPlayers
         turn++

@@ -326,3 +326,117 @@ describe('player views', () => {
     expect(copy.result).toEqual(g.result)
   })
 })
+
+/** Build-and-pass: each turn a player may `add` any number of times, then `pass`. */
+const counter = defineGame({
+  name: 'Counter',
+  players: { min: 2, max: 4 },
+  setup: () => ({ total: 0 }),
+  turn: { movesPerTurn: Infinity },
+  moves: {
+    add: ({ state }, n: number) => {
+      if (n < 1) return invalid('Add at least 1', 'too-small')
+      state.total += n
+    },
+    pass: ({ endTurn }) => endTurn(),
+    // Calls endTurn() but then rejects the move: the turn must not end.
+    addAndPass: ({ state, endTurn }, n: number) => {
+      endTurn()
+      if (n < 1) return invalid('Add at least 1', 'too-small')
+      state.total += n
+    },
+  },
+  endIf: ({ state }) => (state.total >= 10 ? { winners: [] } : undefined),
+})
+
+function twoMoves() {
+  return defineGame({
+    name: 'Two moves',
+    players: { min: 2, max: 4 },
+    setup: () => ({ draws: 0 }),
+    turn: { movesPerTurn: 2 },
+    moves: {
+      draw: ({ state }) => { state.draws++ },
+      finish: ({ endTurn }) => endTurn(),
+    },
+  })
+}
+
+describe('endTurn()', () => {
+  it('ends the turn early', () => {
+    const g = createGame(twoMoves(), { numPlayers: 3, seed: 1 })
+    g.move('draw')
+    expect(g.currentPlayer).toBe(0)
+    g.move('finish')
+    expect(g.currentPlayer).toBe(1)
+    expect(g.turn).toBe(2)
+  })
+
+  it('supports open-ended turns with movesPerTurn: Infinity', () => {
+    const g = createGame(counter, { numPlayers: 3, seed: 1 })
+    for (let i = 0; i < 5; i++) g.move('add', 1)
+    expect(g.currentPlayer).toBe(0)
+    expect(g.turn).toBe(1)
+    g.move('pass')
+    expect(g.currentPlayer).toBe(1)
+    expect(g.turn).toBe(2)
+    g.move('pass')
+    g.move('pass')
+    expect(g.currentPlayer).toBe(0)
+  })
+
+  it('does nothing when the move is invalid', () => {
+    const g = createGame(counter, { numPlayers: 2, seed: 1 })
+    const res = g.move('addAndPass', 0)
+    expect(res).toEqual({ ok: false, reason: 'Add at least 1', code: 'too-small' })
+    expect(g.currentPlayer).toBe(0)
+    expect(g.turn).toBe(1)
+    expect(g.log).toHaveLength(0)
+    expect(g.move('addAndPass', 2)).toEqual({ ok: true })
+    expect(g.currentPlayer).toBe(1)
+  })
+
+  it('does not advance the turn when the move also ends the game', () => {
+    const g = createGame(counter, { numPlayers: 2, seed: 1 })
+    g.move('add', 9)
+    g.move('addAndPass', 1)
+    expect(g.result).toEqual({ winners: [] })
+    expect(g.currentPlayer).toBe(0)
+    expect(g.turn).toBe(1)
+  })
+
+  it('still ends the turn after movesPerTurn moves without a call', () => {
+    const g = createGame(twoMoves(), { numPlayers: 2, seed: 1 })
+    g.move('draw')
+    g.move('draw')
+    expect(g.currentPlayer).toBe(1)
+  })
+
+  it('restarts the move count for the next player after an early end', () => {
+    const g = createGame(twoMoves(), { numPlayers: 2, seed: 1 })
+    g.move('finish')
+    g.move('draw')
+    expect(g.currentPlayer).toBe(1)
+    g.move('draw')
+    expect(g.currentPlayer).toBe(0)
+  })
+
+  it('replays deterministically', () => {
+    const g = createGame(counter, { numPlayers: 3, seed: 'x' })
+    g.move('add', 2)
+    g.move('pass')
+    g.move('add', 3)
+    g.move('add', 1)
+    g.move('pass')
+    const copy = replay(counter, { numPlayers: 3, seed: 'x', log: g.log })
+    expect(copy.state).toEqual(g.state)
+    expect(copy.currentPlayer).toBe(g.currentPlayer)
+    expect(copy.turn).toBe(g.turn)
+  })
+
+  it('rejects movesPerTurn values that are neither a positive integer nor Infinity', () => {
+    for (const movesPerTurn of [0, -1, 1.5, NaN, -Infinity]) {
+      expect(() => createGame({ ...counter, turn: { movesPerTurn } }, { numPlayers: 2, seed: 1 })).toThrow(RangeError)
+    }
+  })
+})

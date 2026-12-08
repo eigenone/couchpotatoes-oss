@@ -59,4 +59,4 @@ All the data that describes a game at one moment: decks, hands, the board, score
 A small physical-style game piece: a pawn, a coin, a marker. In the engine a token is just data in the [state](#state), such as a position or a count. **(planned)** Dedicated token and piece types are not designed yet.
 
 ### Turn
-The period in which one player acts. A turn ends after `turn.movesPerTurn` successful moves (default 1), then play passes clockwise or counterclockwise. `game.turn` starts at 1 and `game.currentPlayer` is the [seat](#seat) whose turn it is.
+The period in which one player acts. A turn ends after `turn.movesPerTurn` successful moves (default 1), then play passes clockwise or counterclockwise. A move can end the turn sooner by calling `endTurn()`, and `movesPerTurn: Infinity` leaves it to the game's own "end turn" move. `game.turn` starts at 1 and `game.currentPlayer` is the [seat](#seat) whose turn it is.
