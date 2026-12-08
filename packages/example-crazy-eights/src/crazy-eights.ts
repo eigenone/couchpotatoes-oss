@@ -10,6 +10,16 @@ export interface CrazyEightsState {
   activeSuit: Suit
 }
 
+/** What one seat may see: its own hand, but only counts for the draw pile and the other hands. */
+export interface CrazyEightsView {
+  /** Your own cards. Other seats' entries are `null`; use `handSizes` for how many they hold. */
+  hands: (Card[] | null)[]
+  handSizes: number[]
+  stockCount: number
+  discard: Card[]
+  activeSuit: Suit
+}
+
 const SUITS: readonly Suit[] = ['clubs', 'diamonds', 'hearts', 'spades']
 const WILD = 8
 
@@ -82,6 +92,14 @@ export const crazyEights = defineGame({
       if (!stockExhausted(state)) return invalid('You must draw a card instead')
     },
   },
+
+  playerView: (state, player): CrazyEightsView => ({
+    hands: state.hands.map((hand, seat) => (seat === player ? hand : null)),
+    handSizes: state.hands.map((hand) => hand.length),
+    stockCount: state.stock.length,
+    discard: state.discard,
+    activeSuit: state.activeSuit,
+  }),
 
   candidates: ({ state, player }) => {
     const calls: MoveCall[] = [{ move: 'draw', args: [] }, { move: 'pass', args: [] }]

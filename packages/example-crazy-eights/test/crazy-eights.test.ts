@@ -165,6 +165,40 @@ describe('legalMoves', () => {
   })
 })
 
+describe('player view', () => {
+  it('shows a seat its own hand and only counts for the other hands and the stock', () => {
+    const game = createGame(crazyEights, { numPlayers: 3, seed: 'view' })
+    const { state } = game
+    const v0 = game.view(0).state
+    expect(v0.hands[0]).toEqual(state.hands[0])
+    expect(v0.hands[1]).toBeNull()
+    expect(v0.hands[2]).toBeNull()
+    expect(v0.handSizes).toEqual([5, 5, 5])
+    expect(v0.stockCount).toBe(state.stock.length)
+    expect(v0.discard).toEqual(state.discard)
+    expect(game.view(2).state.hands).toEqual([null, null, state.hands[2]])
+  })
+
+  it('never leaks opponents\' cards or the stock order anywhere in the view', () => {
+    const game = createGame(crazyEights, { numPlayers: 2, seed: 'leak' })
+    const json = JSON.stringify(game.view(0))
+    for (const card of [...game.state.hands[1]!, ...game.state.stock]) {
+      expect(json).not.toContain(JSON.stringify(card))
+    }
+    expect(game.view(0)).not.toHaveProperty('seed')
+  })
+
+  it('does not change the real state and tracks hand sizes through play', () => {
+    const game = rigged({ hands: [[c(5, 'hearts'), c(9, 'clubs')], [c(2, 'spades')]], discard: [c(7, 'hearts')], activeSuit: 'hearts' })
+    const before = structuredClone(game.state)
+    game.view(1)
+    expect(game.state).toEqual(before)
+    game.move('play', 0)
+    expect(game.view(1).state.handSizes).toEqual([1, 1])
+    expect(game.view(1).state.discard.at(-1)).toEqual(c(5, 'hearts'))
+  })
+})
+
 describe('full games', () => {
   /** Always play the first legal move. */
   function autoplay(seed: number, numPlayers: number) {

@@ -1,1 +1,1 @@
-export { crazyEights, type CrazyEightsState } from './crazy-eights.js'
+export { crazyEights, type CrazyEightsState, type CrazyEightsView } from './crazy-eights.js'

@@ -22,6 +22,7 @@ Simplified on purpose: no special cards besides the 8.
 | Randomness inside a move (recycling the discard pile) | `draw` |
 | Turn order | default clockwise, one move per turn |
 | `candidates` and `game.legalMoves()` | bots and UI highlighting |
+| `playerView` and `game.view(player)`: your own hand, counts for opponents and the stock | `playerView` |
 | `endIf`, including a deadlock rule | `endIf` |
 | `replay()` from seed and move log | [`test/crazy-eights.test.ts`](test/crazy-eights.test.ts) |
 
