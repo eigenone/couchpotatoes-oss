@@ -70,6 +70,22 @@ export interface TurnConfig {
   movesPerTurn?: number
 }
 
+/** One named section of a game with its own rules. See `GameDefinition.phases`. */
+export interface PhaseConfig<S> {
+  /** Moves allowed in this phase. Any other move is rejected with code `'wrong-phase'`. Defaults to every move. */
+  moves?: readonly string[]
+  /** Turn settings for this phase, overriding the game-level `turn` field by field. */
+  turn?: TurnConfig
+  /** Checked after every successful move that leaves the game running. Return true to leave this phase. */
+  endIf?(ctx: { state: S; numPlayers: number }): boolean
+  /**
+   * The phase to enter when this one ends: a phase name, or a function of the post-move state.
+   * Defaults to the next phase in declaration order; the last phase has no successor, so the
+   * game stays in it. Naming an unknown phase throws a `RangeError`.
+   */
+  next?: string | ((state: S) => string)
+}
+
 /** A move name plus the arguments to call it with. */
 export interface MoveCall {
   move: string
@@ -82,6 +98,13 @@ export interface GameDefinition<S, M extends Record<string, MoveFn<S>>, V = neve
   setup(ctx: { numPlayers: number; random: Random }): S
   moves: M
   turn?: TurnConfig
+  /**
+   * Optional named phases, such as `setup`, `play` and `scoring`. The game starts in the first
+   * one. A phase that ends (see `PhaseConfig.endIf`) also ends the current turn, passing it on
+   * with the outgoing phase's turn order, and the next phase's rules apply from then on. Games
+   * without phases behave exactly as if every move were always allowed.
+   */
+  phases?: Record<string, PhaseConfig<S>>
   /**
    * Propose every move worth trying for `player` (usually a superset of the legal ones).
    * `legalMoves()` runs each proposal through the move's own validation and keeps the ones
@@ -133,6 +156,8 @@ export interface PlayerView<T> {
   state: T
   currentPlayer: number
   turn: number
+  /** Current phase name; `undefined` for games without `phases`. */
+  phase: string | undefined
   numPlayers: number
   log: LogEntry[]
   result: GameResult | undefined
@@ -146,6 +171,8 @@ export interface Game<S, M extends Record<string, MoveFn<S>>, V = never> {
   readonly currentPlayer: number
   /** Turn number, starting at 1. */
   readonly turn: number
+  /** Name of the current phase; `undefined` for games without `phases`. */
+  readonly phase: string | undefined
   readonly numPlayers: number
   /** Every successful move, in order. Together with the seed, this replays the game exactly. */
   readonly log: readonly LogEntry[]
@@ -179,11 +206,26 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
     throw new RangeError(`${def.name} needs ${def.players.min}-${def.players.max} players, got ${numPlayers}`)
   }
 
-  const movesPerTurn = def.turn?.movesPerTurn ?? 1
-  const order = def.turn?.order
-  const step = order === 'counterclockwise' ? -1 : 1
-  if (movesPerTurn !== Infinity && (!Number.isInteger(movesPerTurn) || movesPerTurn < 1)) {
-    throw new RangeError(`turn.movesPerTurn must be a positive integer or Infinity, got ${movesPerTurn}`)
+  const phases = def.phases
+  const phaseNames = phases ? Object.keys(phases) : []
+  if (phases && phaseNames.length === 0) throw new RangeError('phases must define at least one phase')
+  const turnConfig = (phase: string | undefined): { movesPerTurn: number; order: TurnConfig['order'] } => {
+    const cfg = { ...def.turn, ...(phase === undefined ? undefined : phases![phase]!.turn) }
+    return { movesPerTurn: cfg.movesPerTurn ?? 1, order: cfg.order }
+  }
+  for (const name of [undefined, ...phaseNames]) {
+    const { movesPerTurn } = turnConfig(name)
+    if (movesPerTurn !== Infinity && (!Number.isInteger(movesPerTurn) || movesPerTurn < 1)) {
+      throw new RangeError(`turn.movesPerTurn must be a positive integer or Infinity, got ${movesPerTurn}`)
+    }
+  }
+  for (const name of phaseNames) {
+    const unknown = phases![name]!.moves?.find((m) => !Object.hasOwn(def.moves, m))
+    if (unknown !== undefined) throw new RangeError(`phase "${name}" allows unknown move "${unknown}"`)
+    const next = phases![name]!.next
+    if (typeof next === 'string' && !Object.hasOwn(phases!, next)) {
+      throw new RangeError(`phase "${name}" has unknown next phase "${next}"`)
+    }
   }
 
   let rngState = createRandom(seed).getState()
@@ -193,6 +235,7 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
 
   let currentPlayer = 0
   let turn = 1
+  let phase: string | undefined = phaseNames[0]
   let movesThisTurn = 0
   let result: GameResult | undefined
   const log: LogEntry[] = []
@@ -207,6 +250,10 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
   ): { ok: true; draft: S; random: Random; endTurn: boolean } | MoveFailure => {
     if (result) return fail('The game is over', 'game-over')
     if (!Object.hasOwn(def.moves, name)) return fail(`Unknown move "${name}"`, 'unknown-move')
+    const allowed = phase === undefined ? undefined : phases![phase]!.moves
+    if (phase !== undefined && allowed && !allowed.includes(name)) {
+      return fail(`Move "${name}" is not allowed in phase "${phase}"`, 'wrong-phase')
+    }
     const moveFn = def.moves[name] as MoveFn<S>
     const draft = structuredClone(state)
     const random = createRandom(seed, rngState)
@@ -223,6 +270,7 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
     get state() { return structuredClone(state) },
     get currentPlayer() { return currentPlayer },
     get turn() { return turn },
+    get phase() { return phase },
     get numPlayers() { return numPlayers },
     get log() { return log.map((e) => ({ ...e, args: structuredClone(e.args) })) },
     get result() { return result && { winners: [...result.winners] } },
@@ -250,6 +298,7 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
         state: def.playerView ? (def.playerView(copy, player) as ViewState<S, V>) : (copy as unknown as ViewState<S, V>),
         currentPlayer,
         turn,
+        phase,
         numPlayers,
         log: log.map((e) => ({ ...e, args: structuredClone(e.args) })),
         result: result && { winners: [...result.winners] },
@@ -264,7 +313,15 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
       const { draft, random, endTurn } = outcome
 
       const nextResult = def.endIf?.({ state: structuredClone(draft), numPlayers })
-      const turnEnds = !nextResult && (movesThisTurn + 1 >= movesPerTurn || endTurn)
+      const { movesPerTurn, order } = turnConfig(phase)
+      let nextPhase = phase
+      if (phase !== undefined && !nextResult && phases![phase]!.endIf?.({ state: structuredClone(draft), numPlayers })) {
+        const next = phases![phase]!.next
+        const target = typeof next === 'function' ? next(structuredClone(draft)) : next ?? phaseNames[phaseNames.indexOf(phase) + 1] ?? phase
+        if (!Object.hasOwn(phases!, target)) throw new RangeError(`phase "${phase}" has unknown next phase "${target}"`)
+        nextPhase = target
+      }
+      const turnEnds = !nextResult && (movesThisTurn + 1 >= movesPerTurn || endTurn || nextPhase !== phase)
       let nextPlayer = currentPlayer
       if (turnEnds) {
         if (typeof order === 'function') {
@@ -273,6 +330,7 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
             throw new RangeError(`turn.order must return a seat in [0, ${numPlayers - 1}], got ${nextPlayer}`)
           }
         } else {
+          const step = order === 'counterclockwise' ? -1 : 1
           nextPlayer = (((currentPlayer + step) % numPlayers) + numPlayers) % numPlayers
         }
       }
@@ -284,6 +342,7 @@ export function createGame<S, M extends Record<string, MoveFn<S>>, V = never>(
       if (turnEnds) {
         movesThisTurn = 0
         currentPlayer = nextPlayer
+        phase = nextPhase
         turn++
       } else if (!result) {
         movesThisTurn++

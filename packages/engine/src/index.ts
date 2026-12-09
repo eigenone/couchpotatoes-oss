@@ -15,6 +15,7 @@ export {
   type MoveContext,
   type MoveFn,
   type MoveResult,
+  type PhaseConfig,
   type PlayerView,
   type ViewState,
   type TurnConfig,

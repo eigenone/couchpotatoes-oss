@@ -29,7 +29,7 @@ A named function in a game definition that changes the [state](#state) on behalf
 The ordered list of every successful move: which seat made it, its name and its arguments (`game.log`). The log plus the [seed](#seed) is enough to rebuild a game exactly with `replay()`.
 
 ### Phase
-**(planned)** A named stage within a [round](#round) or turn with its own rules, such as "draw", "play" and "discard". Not part of the engine yet; see [#2](https://github.com/eigenone/couchpotatoes-oss/issues/2).
+A named section of a game with its own rules, such as "auction", "play" and "scoring". A game lists its `phases` in order; each can allow only some moves (others are rejected with code `wrong-phase`), change the [turn](#turn) settings, and say when it ends and which phase comes next. `game.phase` reports the current one. See the [engine README](../packages/engine/README.md).
 
 ### Pile
 An unordered or loosely ordered group of cards on the table, such as a discard pile or a trick. A [deck](#deck) is a pile you draw from. In code, a pile is a plain array in the [state](#state).

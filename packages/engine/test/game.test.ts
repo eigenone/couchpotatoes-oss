@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGame, defineGame, invalid, replay, standardDeck, type Card, type TurnConfig, type TurnOrderFn } from '../src/index.js'
+import { createGame, defineGame, invalid, replay, standardDeck, type Card, type MoveContext, type TurnConfig, type TurnOrderFn } from '../src/index.js'
 
 /** High Card: everyone draws one card; the highest rank wins (Ace high). Public domain. */
 const highCard = defineGame({
@@ -532,5 +532,118 @@ describe('custom turn order', () => {
       expect(game.currentPlayer).toBe(0)
       expect(game.log).toEqual([])
     }
+  })
+})
+
+describe('phases', () => {
+  interface S { log: string[]; bid: number; done: boolean }
+  const makeGame = (over: { phases?: any; endIf?: any } = {}) => defineGame({
+    name: 'phased',
+    players: { min: 2, max: 3 },
+    setup: (): S => ({ log: [], bid: 0, done: false }),
+    moves: {
+      bid({ state, player }: MoveContext<S>) { state.bid++; state.log.push(`bid${player}`) },
+      play({ state, player }: MoveContext<S>) { state.log.push(`play${player}`) },
+      finish({ state }: MoveContext<S>) { state.done = true },
+    },
+    phases: {
+      auction: { moves: ['bid'], endIf: ({ state }: { state: S }) => state.bid >= 2 },
+      main: { moves: ['play', 'finish'], turn: { movesPerTurn: 2 }, endIf: ({ state }: { state: S }) => state.done, next: 'scoring' },
+      scoring: {},
+    },
+    ...over,
+  } as any)
+  const newGame = () => createGame(makeGame(), { numPlayers: 2, seed: 1 })
+
+  it('starts in the first phase and is undefined without phases', () => {
+    expect(newGame().phase).toBe('auction')
+    const plain = createGame(defineGame({ name: 'p', players: { min: 2, max: 2 }, setup: () => ({}), moves: { a() {} } }), { numPlayers: 2, seed: 1 })
+    expect(plain.phase).toBeUndefined()
+  })
+
+  it('rejects moves outside the phase with code wrong-phase and leaves no trace', () => {
+    const game = newGame()
+    expect(game.move('play')).toEqual({ ok: false, reason: 'Move "play" is not allowed in phase "auction"', code: 'wrong-phase' })
+    expect(game.validate('play')).toMatchObject({ ok: false, code: 'wrong-phase' })
+    expect(game.log).toEqual([])
+    expect(game.currentPlayer).toBe(0)
+    expect(game.move('nope' as never)).toMatchObject({ code: 'unknown-move' })
+  })
+
+  it('moves to the next phase when endIf passes, ending the turn', () => {
+    const game = newGame()
+    game.move('bid')
+    expect(game.phase).toBe('auction')
+    expect(game.currentPlayer).toBe(1)
+    game.move('bid')
+    expect(game.phase).toBe('main')
+    expect(game.currentPlayer).toBe(0)
+    expect(game.turn).toBe(3)
+    expect(game.move('bid')).toMatchObject({ code: 'wrong-phase' })
+  })
+
+  it('applies the phase turn config over the game-level one', () => {
+    const game = newGame()
+    game.move('bid'); game.move('bid')
+    game.move('play')
+    expect(game.currentPlayer).toBe(0) // movesPerTurn: 2 in main
+    game.move('play')
+    expect(game.currentPlayer).toBe(1)
+  })
+
+  it('follows a named next phase and stays in the last phase', () => {
+    const game = newGame()
+    game.move('bid'); game.move('bid')
+    game.move('finish')
+    expect(game.phase).toBe('scoring')
+    expect(game.validate('play').ok).toBe(true) // no moves list: all allowed
+    game.move('play'); game.move('play')
+    expect(game.phase).toBe('scoring')
+  })
+
+  it('supports next as a function of the state', () => {
+    const def = makeGame({
+      phases: {
+        a: { endIf: () => true, next: (s: S) => (s.bid > 0 ? 'c' : 'b') },
+        b: {},
+        c: {},
+      },
+    })
+    const game = createGame(def, { numPlayers: 2, seed: 1 })
+    game.move('bid')
+    expect(game.phase).toBe('c')
+  })
+
+  it('does not change phase when the game ends', () => {
+    const def = makeGame({ endIf: ({ state }: { state: S }) => (state.bid >= 2 ? { winners: [0] } : undefined) })
+    const game = createGame(def, { numPlayers: 2, seed: 1 })
+    game.move('bid'); game.move('bid')
+    expect(game.result).toEqual({ winners: [0] })
+    expect(game.phase).toBe('auction')
+  })
+
+  it('exposes the phase in player views', () => {
+    const game = newGame()
+    expect(game.view(0).phase).toBe('auction')
+    game.move('bid'); game.move('bid')
+    expect(game.view(1).phase).toBe('main')
+  })
+
+  it('replays deterministically across phases', () => {
+    const game = newGame()
+    for (const m of ['bid', 'bid', 'play', 'play', 'finish'] as const) game.move(m)
+    const copy = replay(makeGame(), { numPlayers: 2, seed: 1, log: game.log })
+    expect(copy.phase).toBe(game.phase)
+    expect(copy.state).toEqual(game.state)
+    expect(copy.currentPlayer).toBe(game.currentPlayer)
+  })
+
+  it('validates the phase config up front', () => {
+    const make = (phases: any) => () => createGame(makeGame({ phases }), { numPlayers: 2, seed: 1 })
+    expect(make({})).toThrow(RangeError)
+    expect(make({ a: { moves: ['ghost'] } })).toThrow(/unknown move "ghost"/)
+    expect(make({ a: { next: 'zzz' } })).toThrow(/unknown next phase "zzz"/)
+    expect(make({ a: { turn: { movesPerTurn: 0 } } })).toThrow(RangeError)
+    expect(() => createGame(makeGame({ phases: { a: { endIf: () => true, next: () => 'zzz' } } }), { numPlayers: 2, seed: 1 }).move('bid')).toThrow(/unknown next phase/)
   })
 })
