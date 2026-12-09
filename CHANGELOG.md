@@ -17,6 +17,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Crazy Eights defines `playerView`: each seat sees its own hand, while opponents' hands and the draw pile are reduced to counts ([#24](https://github.com/eigenone/couchpotatoes-oss/issues/24)).
 - Engine: moves can call `endTurn()` to end the current turn early, and `turn.movesPerTurn` accepts `Infinity` for open-ended turns that a move ends itself ([#25](https://github.com/eigenone/couchpotatoes-oss/issues/25)).
 - Engine: `turn.order` accepts a function `(state, { currentPlayer, numPlayers, turn }) => seat` for dynamic turn orders such as skips and reversals ([#25](https://github.com/eigenone/couchpotatoes-oss/issues/25)).
+- Crazy Eights uses `endTurn()`: a player who draws a playable card keeps the turn and may play it; `play` and `pass` end the turn ([#25](https://github.com/eigenone/couchpotatoes-oss/issues/25)).
 
 ### Fixed
 - `createRandom(seed, state)` now throws a `RangeError` when the restore `state` is not an integer in `[0, 2^32 - 1]` instead of silently producing a degenerate sequence ([#19](https://github.com/eigenone/couchpotatoes-oss/issues/19)).

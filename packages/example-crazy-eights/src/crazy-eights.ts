@@ -39,7 +39,7 @@ const stockExhausted = (s: CrazyEightsState): boolean => s.stock.length === 0 &&
  *
  * Deal 7 cards each (5 with three or four players) and flip one card to start the discard pile.
  * On your turn, play a card that matches the top card's suit or rank. An 8 is wild: play it on
- * anything and name the suit to match next. If you cannot play, draw one card and your turn ends.
+ * anything and name the suit to match next. If you cannot play, draw one card: if it fits you play it, otherwise your turn ends.
  * The first player to empty their hand wins.
  *
  * Simplifications for a first example: no special cards besides the 8, and you must draw
@@ -48,6 +48,8 @@ const stockExhausted = (s: CrazyEightsState): boolean => s.stock.length === 0 &&
 export const crazyEights = defineGame({
   name: 'Crazy Eights',
   players: { min: 2, max: 4 },
+  // Turns are open-ended: `play` and `pass` end the turn, `draw` only does when the drawn card is no use.
+  turn: { movesPerTurn: Infinity },
 
   setup: ({ numPlayers, random }): CrazyEightsState => {
     const stock = random.shuffle(standardDeck())
@@ -59,7 +61,7 @@ export const crazyEights = defineGame({
 
   moves: {
     /** Play the card at `index` in your hand. When it is an 8, also pass the `suit` to call. */
-    play: ({ state, player }, index: number, suit?: Suit) => {
+    play: ({ state, player, endTurn }, index: number, suit?: Suit) => {
       const hand = state.hands[player]!
       if (!Number.isInteger(index) || index < 0 || index >= hand.length) return invalid('No such card in your hand')
       const card = hand[index]!
@@ -73,23 +75,30 @@ export const crazyEights = defineGame({
       hand.splice(index, 1)
       state.discard.push(card)
       state.activeSuit = card.rank === WILD ? suit! : card.suit
+      endTurn()
     },
 
-    /** Draw one card when you have nothing to play. Your turn then ends. */
-    draw: ({ state, player, random }) => {
+    /**
+     * Draw one card when you have nothing to play. Your turn then ends, unless the drawn card
+     * can be played, in which case you keep the turn and must play it.
+     */
+    draw: ({ state, player, random, endTurn }) => {
       if (canPlay(state, state.hands[player]!)) return invalid('You have a playable card')
       if (state.stock.length === 0) {
         if (state.discard.length <= 1) return invalid('There are no cards left to draw')
         // Recycle everything under the top card into a freshly shuffled stock.
         state.stock = random.shuffle(state.discard.splice(0, state.discard.length - 1))
       }
-      state.hands[player]!.push(state.stock.pop()!)
+      const hand = state.hands[player]!
+      hand.push(state.stock.pop()!)
+      if (!canPlay(state, hand)) endTurn()
     },
 
     /** Skip your turn. Only allowed when nothing can be played or drawn. */
-    pass: ({ state, player }) => {
+    pass: ({ state, player, endTurn }) => {
       if (canPlay(state, state.hands[player]!)) return invalid('You have a playable card')
       if (!stockExhausted(state)) return invalid('You must draw a card instead')
+      endTurn()
     },
   },
 

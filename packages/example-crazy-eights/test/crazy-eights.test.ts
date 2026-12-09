@@ -98,6 +98,32 @@ describe('draw and pass', () => {
     expect(g.currentPlayer).toBe(1)
   })
 
+  it('keeps the turn when the drawn card fits, and ends it once that card is played', () => {
+    const g = rigged({
+      discard: [c(5, 'hearts')], activeSuit: 'hearts', stock: [c(2, 'clubs'), c(7, 'hearts')],
+      hands: [[c(9, 'spades'), c(4, 'spades')], [c(3, 'clubs')]],
+    })
+    expect(g.move('draw')).toEqual({ ok: true })
+    expect(g.currentPlayer).toBe(0)
+    expect(g.validate('draw').ok).toBe(false)
+    expect(g.validate('pass').ok).toBe(false)
+    expect(g.legalMoves().every((m) => m.move === 'play')).toBe(true)
+    expect(g.move('play', 2)).toEqual({ ok: true })
+    expect(g.currentPlayer).toBe(1)
+    expect(g.state.discard.at(-1)).toEqual(c(7, 'hearts'))
+  })
+
+  it('ends the turn on a play, and a rejected play does not end it', () => {
+    const g = rigged({
+      discard: [c(5, 'hearts')], activeSuit: 'hearts', stock: [c(2, 'clubs')],
+      hands: [[c(9, 'hearts'), c(4, 'spades')], [c(3, 'clubs')]],
+    })
+    expect(g.move('play', 1).ok).toBe(false)
+    expect(g.currentPlayer).toBe(0)
+    expect(g.move('play', 0)).toEqual({ ok: true })
+    expect(g.currentPlayer).toBe(1)
+  })
+
   it('recycles the discard pile (keeping the top card) when the stock runs out', () => {
     const g = rigged({
       discard: [c(2, 'clubs'), c(3, 'clubs'), c(5, 'hearts')], activeSuit: 'hearts', stock: [],

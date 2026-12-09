@@ -7,7 +7,7 @@ A complete card game built on [`@couchpotatoes/engine`](../engine), small enough
 - 2 to 4 players. Deal 7 cards each (5 each with three or four players). Flip one card to start the discard pile; the rest is the face-down stock.
 - On your turn, **play** a card that matches the top discard by **suit or rank**.
 - **8s are wild.** Play one on anything and name the suit the next player must match.
-- If you have no playable card, **draw** one card; your turn then ends. (You may not draw while holding a playable card.)
+- If you have no playable card, **draw** one card. If it fits, you play it; otherwise your turn ends. (You may not draw while holding a playable card.)
 - When the stock runs out, the discard pile (except its top card) is reshuffled into a new stock. If nothing can be drawn and you cannot play, you **pass**.
 - The first player to empty their hand wins. If nobody can ever move again, the player(s) with the fewest cards win.
 
@@ -20,7 +20,7 @@ Simplified on purpose: no special cards besides the 8.
 | State and `setup` with a seeded shuffle | `setup` in [`src/crazy-eights.ts`](src/crazy-eights.ts) |
 | Moves that reject with `invalid(reason)` | `play`, `draw`, `pass` |
 | Randomness inside a move (recycling the discard pile) | `draw` |
-| Turn order | default clockwise, one move per turn |
+| Open-ended turns with `turn.movesPerTurn: Infinity` and `endTurn()` | `play`, `pass`, and `draw` when the drawn card cannot be played |
 | `candidates` and `game.legalMoves()` | bots and UI highlighting |
 | `playerView` and `game.view(player)`: your own hand, counts for opponents and the stock | `playerView` |
 | `endIf`, including a deadlock rule | `endIf` |
