@@ -1,0 +1,24 @@
+{
+  "name": "@couchpotatoes/ui-core",
+  "version": "0.0.1",
+  "description": "Framework-free UI logic for CouchPotatoes card games: hand focus and selection, keyboard model",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eigenone/couchpotatoes-oss.git",
+    "directory": "packages/ui-core"
+  }
+}
