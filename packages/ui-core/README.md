@@ -56,6 +56,22 @@ const { cards, overlapping, contentWidth } = layoutHand({
 
 Cards are centred with `gap` between them while they fit, then overlap evenly to fill `width`. They are never packed closer than `minStep`, so on very narrow screens `contentWidth` can exceed `width` and the container should scroll. In `fan` mode cards rotate by `fanAngle` each (capped at `maxFanAngle` for the outermost cards) and the edges drop by `arcDepth`. For right-to-left UIs, mirror `x` and `rotation`.
 
+## Announcements
+
+`announce` queues the text the game supplies for a polite live region (`aria-live="polite"`); the game decides the wording, so hidden information stays hidden. The queue is an immutable state, like the hand:
+
+```ts
+import { announce, createAnnouncer, nextAnnouncement } from '@couchpotatoes/ui-core'
+
+let announcer = createAnnouncer({ maxQueue: 20 })
+announcer = announce(announcer, 'You drew the 7 of diamonds')
+announcer = announce(announcer, 'Bob played an 8 and called hearts')
+
+const { message, state } = nextAnnouncement(announcer) // message: 'You drew the 7 of diamonds'
+```
+
+Messages are trimmed, empty ones are ignored, a message identical to the one queued just before it is dropped, and the oldest are discarded past `maxQueue`. `clearAnnouncements` empties the queue. Write each message into the live region when `nextAnnouncement` returns it.
+
 ## Development
 
 ```sh

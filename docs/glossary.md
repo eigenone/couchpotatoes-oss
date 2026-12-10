@@ -24,6 +24,9 @@ In the UI, a hand is also one keyboard tab stop (a *roving tabindex*): arrow key
 ### Legal move
 A [move](#move) that is allowed right now, for the current player, in the current state. Today the engine only checks a move when it is attempted (a move returns `invalid(reason)` to reject it). **(planned)** Listing every legal move up front is tracked in [#4](https://github.com/eigenone/couchpotatoes-oss/issues/4).
 
+### Live region
+A part of a web page that screen readers read out when its text changes, without moving focus. A *polite* live region (`aria-live="polite"`) waits until the user is idle. Card UIs use one to announce what happened ("Bob played an 8 and called hearts"); the game supplies the text so [hidden information](#public-vs-private-state) stays hidden. `@couchpotatoes/ui-core` provides the announcement queue.
+
 ### Move
 A named function in a game definition that changes the [state](#state) on behalf of the current player, such as `draw` or `playCard`. A move works on a copy of the state and is committed only if it succeeds. Returning `invalid(reason)` rejects it and leaves no trace. Every successful move is recorded in the [move log](#move-log).
 
