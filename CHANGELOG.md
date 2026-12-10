@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Crazy Eights uses `endTurn()`: a player who draws a playable card keeps the turn and may play it; `play` and `pass` end the turn ([#25](https://github.com/eigenone/couchpotatoes-oss/issues/25)).
 - Engine: optional `phases` in `defineGame` with per-phase `moves` (others rejected with code `'wrong-phase'`), `turn` overrides, `endIf` and `next`; `game.phase` and `game.view(player).phase` expose the current phase ([#25](https://github.com/eigenone/couchpotatoes-oss/issues/25)).
 - New package `@couchpotatoes/ui-core`: framework-free hand focus and selection state (roving tabindex) and a keyboard-to-intent model (arrows, Home/End, Enter/Space, Escape; RTL aware) for card UIs ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
+- `@couchpotatoes/ui-core`: `layoutHand()` computes card positions, rotation and z-order for straight or fanned hands, overlapping evenly on narrow widths ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
 
 ### Fixed
 - `createRandom(seed, state)` now throws a `RangeError` when the restore `state` is not an integer in `[0, 2^32 - 1]` instead of silently producing a degenerate sequence ([#19](https://github.com/eigenone/couchpotatoes-oss/issues/19)).

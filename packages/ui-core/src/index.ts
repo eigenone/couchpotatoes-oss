@@ -11,3 +11,5 @@ export {
 export type { FocusTarget, HandOptions, HandState, SelectionMode } from './hand.js'
 export { applyIntent, keyToIntent } from './keyboard.js'
 export type { HandEvent, HandResult, KeyIntent, KeyboardOptions } from './keyboard.js'
+export { layoutHand } from './layout.js'
+export type { CardPlacement, HandLayout, HandLayoutOptions, HandLayoutMode } from './layout.js'

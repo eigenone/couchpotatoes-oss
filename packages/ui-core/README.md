@@ -2,7 +2,7 @@
 
 Framework-free UI logic for card games built with CouchPotatoes. It has no runtime dependencies and no DOM access, so any renderer (the planned React package, or your own) can sit on top of it. Design decisions are recorded on [#6](https://github.com/eigenone/couchpotatoes-oss/issues/6); progress is tracked in [#26](https://github.com/eigenone/couchpotatoes-oss/issues/26).
 
-> ⚠️ **Early (v0.0.1).** Hand focus/selection and the keyboard model are in. Hand layout, announcements and drag intents are still to come.
+> ⚠️ **Early (v0.0.1).** Hand focus/selection, the keyboard model and hand layout are in. Announcements and drag intents are still to come.
 
 ## Hand focus and selection
 
@@ -37,6 +37,24 @@ const tabindex = (i: number) => tabIndexFor(hand, i)
 `keyToIntent` maps a `KeyboardEvent.key` to an intent and `applyIntent` applies it, returning the new state and, when the game should act, a `play` or `cancel` event.
 
 After cards are drawn or played, call `setCount(hand, newCount)` to keep focus in range and drop stale selections.
+
+## Hand layout
+
+`layoutHand` computes where each card sits, in pixels relative to the hand container:
+
+```ts
+import { layoutHand } from '@couchpotatoes/ui-core'
+
+const { cards, overlapping, contentWidth } = layoutHand({
+  count: 7,
+  width: 320, // container width
+  cardWidth: 64,
+  mode: 'fan', // or 'straight' (default)
+})
+// cards[i] = { x, y, rotation, z }: left edge, vertical drop, degrees clockwise, stacking order
+```
+
+Cards are centred with `gap` between them while they fit, then overlap evenly to fill `width`. They are never packed closer than `minStep`, so on very narrow screens `contentWidth` can exceed `width` and the container should scroll. In `fan` mode cards rotate by `fanAngle` each (capped at `maxFanAngle` for the outermost cards) and the edges drop by `arcDepth`. For right-to-left UIs, mirror `x` and `rotation`.
 
 ## Development
 

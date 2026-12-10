@@ -19,7 +19,7 @@ The description of a game, created with `defineGame()`: its name, player count, 
 ### Hand
 The cards (or other items) a player holds. Usually a [private state](#public-vs-private-state) value, one list per [seat](#seat).
 
-In the UI, a hand is also one keyboard tab stop (a *roving tabindex*): arrow keys move focus between cards and Enter/Space select or play. `@couchpotatoes/ui-core` models this focus and selection state.
+In the UI, a hand is also one keyboard tab stop (a *roving tabindex*): arrow keys move focus between cards and Enter/Space select or play. `@couchpotatoes/ui-core` models this focus and selection state, and its `layoutHand` computes where each card of a straight or *fanned* (rotated along an arc) hand sits, overlapping cards evenly when space is tight.
 
 ### Legal move
 A [move](#move) that is allowed right now, for the current player, in the current state. Today the engine only checks a move when it is attempted (a move returns `invalid(reason)` to reject it). **(planned)** Listing every legal move up front is tracked in [#4](https://github.com/eigenone/couchpotatoes-oss/issues/4).
