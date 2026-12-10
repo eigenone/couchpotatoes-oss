@@ -2,7 +2,7 @@
 
 Framework-free UI logic for card games built with CouchPotatoes. It has no runtime dependencies and no DOM access, so any renderer (the planned React package, or your own) can sit on top of it. Design decisions are recorded on [#6](https://github.com/eigenone/couchpotatoes-oss/issues/6); progress is tracked in [#26](https://github.com/eigenone/couchpotatoes-oss/issues/26).
 
-> ⚠️ **Early (v0.0.1).** Hand focus/selection, the keyboard model and hand layout are in. Announcements and drag intents are still to come.
+> ⚠️ **Early (v0.0.1).** Hand focus/selection, the keyboard model, hand layout and announcements are in. Drag intents are still to come ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
 
 ## Hand focus and selection
 
