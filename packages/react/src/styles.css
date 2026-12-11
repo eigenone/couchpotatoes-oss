@@ -23,3 +23,10 @@
 .cp-card__face-default { display: flex; flex-direction: column; align-items: flex-start; padding: 0.3rem 0.4rem; }
 .cp-card__face-default[data-suit='hearts'], .cp-card__face-default[data-suit='diamonds'] { color: var(--cp-card-red); }
 .cp-card__suit { font-size: 1.4em; }
+
+/* Hand: a roving-tabindex listbox of cards. Selected cards lift; the focused card gets a ring. */
+.cp-hand { display: block; }
+.cp-hand__item { cursor: pointer; transition: translate 120ms ease; border-radius: var(--cp-card-radius, 0.4rem); }
+.cp-hand__item[data-selected='true'] { translate: 0 -0.75rem; }
+.cp-hand__item:focus-visible { outline: 3px solid var(--cp-focus, #1a73e8); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .cp-hand__item { transition: none; } }

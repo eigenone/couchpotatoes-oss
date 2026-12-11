@@ -1,0 +1,110 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Hand, type PlayingCard } from '../src/index.js'
+
+afterEach(cleanup)
+
+const cards: PlayingCard[] = [
+  { suit: 'hearts', rank: 12 },
+  { suit: 'spades', rank: 7 },
+  { suit: 'clubs', rank: 1 },
+]
+
+function options() {
+  return screen.getAllByRole('option')
+}
+
+describe('Hand', () => {
+  it('is a labelled listbox with one option per card and a single tab stop', () => {
+    render(<Hand cards={cards} label="Your hand" width={400} />)
+    expect(screen.getByRole('listbox', { name: 'Your hand' })).toBeTruthy()
+    expect(options().map((o) => o.getAttribute('aria-label'))).toEqual(['Queen of hearts', '7 of spades', 'Ace of clubs'])
+    expect(options().map((o) => o.tabIndex)).toEqual([0, -1, -1])
+  })
+
+  it('moves focus with the arrow keys, Home and End', () => {
+    render(<Hand cards={cards} label="Your hand" width={400} />)
+    fireEvent.keyDown(options()[0]!, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(options()[1])
+    expect(options().map((o) => o.tabIndex)).toEqual([-1, 0, -1])
+    fireEvent.keyDown(options()[1]!, { key: 'End' })
+    expect(document.activeElement).toBe(options()[2])
+    fireEvent.keyDown(options()[2]!, { key: 'Home' })
+    expect(document.activeElement).toBe(options()[0])
+  })
+
+  it('selects with Enter and plays when the selected card is activated again', () => {
+    const onPlay = vi.fn()
+    render(<Hand cards={cards} label="Your hand" width={400} onPlay={onPlay} />)
+    fireEvent.keyDown(options()[0]!, { key: 'ArrowRight' })
+    fireEvent.keyDown(options()[1]!, { key: 'Enter' })
+    expect(options()[1]!.getAttribute('aria-selected')).toBe('true')
+    expect(onPlay).not.toHaveBeenCalled()
+    fireEvent.keyDown(options()[1]!, { key: 'Enter' })
+    expect(onPlay).toHaveBeenCalledWith([1])
+    expect(options()[1]!.getAttribute('aria-selected')).toBe('false')
+  })
+
+  it('clears the selection on Escape, then reports cancel', () => {
+    const onCancel = vi.fn()
+    render(<Hand cards={cards} label="Your hand" width={400} onCancel={onCancel} />)
+    fireEvent.keyDown(options()[0]!, { key: ' ' })
+    fireEvent.keyDown(options()[0]!, { key: 'Escape' })
+    expect(options()[0]!.getAttribute('aria-selected')).toBe('false')
+    expect(onCancel).not.toHaveBeenCalled()
+    fireEvent.keyDown(options()[0]!, { key: 'Escape' })
+    expect(onCancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('supports multi-select: Space toggles, Enter plays the selection', () => {
+    const onPlay = vi.fn()
+    render(<Hand cards={cards} label="Your hand" width={400} selectionMode="multi" onPlay={onPlay} />)
+    expect(screen.getByRole('listbox').getAttribute('aria-multiselectable')).toBe('true')
+    fireEvent.keyDown(options()[0]!, { key: ' ' })
+    fireEvent.keyDown(options()[0]!, { key: 'ArrowRight' })
+    fireEvent.keyDown(options()[1]!, { key: 'ArrowRight' })
+    fireEvent.keyDown(options()[2]!, { key: ' ' })
+    fireEvent.keyDown(options()[2]!, { key: 'Enter' })
+    expect(onPlay).toHaveBeenCalledWith([0, 2])
+  })
+
+  it('swaps the arrow keys in right-to-left hands', () => {
+    render(<Hand cards={cards} label="Your hand" width={400} direction="rtl" />)
+    fireEvent.keyDown(options()[0]!, { key: 'ArrowLeft' })
+    expect(document.activeElement).toBe(options()[1])
+  })
+
+  it('selects, then plays, on click', () => {
+    const onPlay = vi.fn()
+    render(<Hand cards={cards} label="Your hand" width={400} onPlay={onPlay} />)
+    fireEvent.click(options()[2]!)
+    expect(options()[2]!.getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(options()[2]!)
+    expect(onPlay).toHaveBeenCalledWith([2])
+  })
+
+  it('keeps a hidden hand anonymous', () => {
+    const { container } = render(<Hand cards={[undefined, undefined]} label="Opponent hand" width={300} />)
+    expect(options().map((o) => o.getAttribute('aria-label'))).toEqual(['Face-down card', 'Face-down card'])
+    expect(container.textContent).toBe('')
+  })
+
+  it('does not name face-down cards even when identities are passed', () => {
+    const { container } = render(<Hand cards={cards} faceUp={false} label="Hand" width={300} />)
+    expect(options()[0]!.getAttribute('aria-label')).toBe('Face-down card')
+    expect(container.innerHTML).not.toMatch(/Queen|hearts|♥/)
+  })
+
+  it('keeps focus in range when cards are played', () => {
+    const { rerender } = render(<Hand cards={cards} label="Your hand" width={400} />)
+    fireEvent.keyDown(options()[0]!, { key: 'End' })
+    rerender(<Hand cards={cards.slice(0, 2)} label="Your hand" width={400} />)
+    expect(options().map((o) => o.tabIndex)).toEqual([-1, 0])
+  })
+
+  it('rotates cards in a fan', () => {
+    render(<Hand cards={cards} label="Your hand" width={400} layout="fan" />)
+    expect(options()[0]!.style.transform).toMatch(/rotate\(-/)
+  })
+})

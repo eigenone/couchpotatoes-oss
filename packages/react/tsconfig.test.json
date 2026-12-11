@@ -4,7 +4,8 @@
     "noEmit": true,
     "lib": ["ES2022", "DOM"],
     "jsx": "react-jsx",
-    "types": ["node"]
+    "types": ["node"],
+    "paths": { "@couchpotatoes/ui-core": ["../ui-core/src/index.ts"] }
   },
   "include": ["src", "test"]
 }

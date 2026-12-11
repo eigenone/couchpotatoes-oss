@@ -17,6 +17,9 @@
   "scripts": {
     "build": "tsc -b"
   },
+  "dependencies": {
+    "@couchpotatoes/ui-core": "0.0.1"
+  },
   "peerDependencies": {
     "react": ">=18"
   },

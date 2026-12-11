@@ -2,7 +2,22 @@
 
 Accessible React card components for CouchPotatoes games, built on [`@couchpotatoes/ui-core`](../ui-core). React is a peer dependency. Design decisions are recorded on [#6](https://github.com/eigenone/couchpotatoes-oss/issues/6); progress is tracked in [#27](https://github.com/eigenone/couchpotatoes-oss/issues/27).
 
-> ⚠️ **Early.** Only `Card` exists so far. `Hand`, `Deck`, `Pile`, the live-region announcer and a demo page are still to come.
+> ⚠️ **Early.** `Card` and `Hand` exist so far. `Deck`, `Pile`, the live-region announcer and a demo page are still to come.
+
+## Hand
+
+```tsx
+import { Hand } from '@couchpotatoes/react'
+
+<Hand
+  label="Your hand"
+  cards={view.hand}                      // PlayingCard[]; use undefined entries for hidden cards
+  layout="fan"                           // or "straight" (default)
+  onPlay={(indexes) => play(view.hand[indexes[0]!])}
+/>
+```
+
+The hand is one tab stop. Arrow keys, Home and End move focus; Enter or Space selects the focused card and activating it again plays it (`selectionMode="multi"`: Space toggles, Enter plays the selection); Escape clears the selection and then calls `onCancel`. Clicks do the same. It is exposed as a listbox of options named like "Queen of hearts"; pass `direction="rtl"` to swap the left and right arrows.
 
 ## Card
 
