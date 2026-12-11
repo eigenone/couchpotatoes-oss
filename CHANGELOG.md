@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-11
+
 ### Added
 - Security policy, changelog, pull request template and Dependabot config.
 - Glossary of game engine terms in `docs/glossary.md` ([#10](https://github.com/eigenone/couchpotatoes-oss/issues/10)).
@@ -43,5 +45,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Project website at https://couchpotatoes.eigen1.com.
 - Contributing guide, Code of Conduct and issue templates.
 
-[Unreleased]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.2...HEAD
+[0.0.2]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/eigenone/couchpotatoes-oss/releases/tag/v0.0.1

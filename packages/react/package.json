@@ -1,6 +1,6 @@
 {
   "name": "@couchpotatoes/react",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Accessible React card components for CouchPotatoes games, built on @couchpotatoes/ui-core",
   "license": "MIT",
   "type": "module",
@@ -18,7 +18,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@couchpotatoes/ui-core": "0.0.1"
+    "@couchpotatoes/ui-core": "0.0.2"
   },
   "peerDependencies": {
     "react": ">=18"
