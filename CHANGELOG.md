@@ -23,6 +23,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `@couchpotatoes/ui-core`: `layoutHand()` computes card positions, rotation and z-order for straight or fanned hands, overlapping evenly on narrow widths ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
 - `@couchpotatoes/ui-core`: an announcement queue (`createAnnouncer`, `announce`, `nextAnnouncement`) for polite live-region messages, with trimming, de-duplication and a bounded queue ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
 - `@couchpotatoes/ui-core`: drag intent helpers (`pressCard`, `moveDrag`, `releaseDrag`, `targetAt`) turn pointer movement and drop-target rectangles into a `PlayIntent`, and `playIntentFromEvent` gives the keyboard path the identical intent ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
+- New package `@couchpotatoes/react` (early): an accessible `Card` component with a plain default face, `renderFace`/`renderBack` overrides, CSS custom property theming, and face-down cards that never expose their identity ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
 
 ### Changed
 - Website and README now reflect what has shipped: the code sample uses the real engine API (`standardDeck`, `numPlayers`), the roadmap moves the engine core to done and UX components to now, the FAQ explains how to try it today, and the "how we build" note describes small CI-tested commits.

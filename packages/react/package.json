@@ -1,0 +1,28 @@
+{
+  "name": "@couchpotatoes/react",
+  "version": "0.0.1",
+  "description": "Accessible React card components for CouchPotatoes games, built on @couchpotatoes/ui-core",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./src/styles.css"
+  },
+  "files": ["dist", "src/styles.css"],
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eigenone/couchpotatoes-oss.git",
+    "directory": "packages/react"
+  }
+}

@@ -7,6 +7,6 @@ export default defineConfig({
     alias: { '@couchpotatoes/engine': fileURLToPath(new URL('./packages/engine/src/index.ts', import.meta.url)) },
   },
   test: {
-    include: ['packages/*/test/**/*.test.ts'],
+    include: ['packages/*/test/**/*.test.{ts,tsx}'],
   },
 })

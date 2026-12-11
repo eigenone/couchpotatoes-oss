@@ -1,0 +1,25 @@
+/* Theme the cards by overriding these custom properties on any ancestor. */
+.cp-card {
+  --cp-card-width: 4.5rem;
+  --cp-card-ratio: 1.4;
+  --cp-card-bg: #fff;
+  --cp-card-fg: #1b1b1f;
+  --cp-card-red: #b3261e;
+  --cp-card-border: #6b6b76;
+  --cp-card-back-bg: #2f4f8f;
+  --cp-card-radius: 0.4rem;
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: var(--cp-card-width);
+  aspect-ratio: 1 / var(--cp-card-ratio);
+  border: 1px solid var(--cp-card-border);
+  border-radius: var(--cp-card-radius);
+  background: var(--cp-card-bg);
+  color: var(--cp-card-fg);
+  font: 600 1rem/1 system-ui, sans-serif;
+}
+.cp-card[data-face='down'] { background: var(--cp-card-back-bg); }
+.cp-card__front, .cp-card__back { display: block; block-size: 100%; }
+.cp-card__face-default { display: flex; flex-direction: column; align-items: flex-start; padding: 0.3rem 0.4rem; }
+.cp-card__face-default[data-suit='hearts'], .cp-card__face-default[data-suit='diamonds'] { color: var(--cp-card-red); }
+.cp-card__suit { font-size: 1.4em; }
