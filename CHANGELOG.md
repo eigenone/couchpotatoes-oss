@@ -23,6 +23,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - `@couchpotatoes/ui-core`: `layoutHand()` computes card positions, rotation and z-order for straight or fanned hands, overlapping evenly on narrow widths ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
 - `@couchpotatoes/ui-core`: an announcement queue (`createAnnouncer`, `announce`, `nextAnnouncement`) for polite live-region messages, with trimming, de-duplication and a bounded queue ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
 
+### Changed
+- Website and README now reflect what has shipped: the code sample uses the real engine API (`standardDeck`, `numPlayers`), the roadmap moves the engine core to done and UX components to now, the FAQ explains how to try it today, and the "how we build" note describes small CI-tested commits.
+
 ### Fixed
 - `createRandom(seed, state)` now throws a `RangeError` when the restore `state` is not an integer in `[0, 2^32 - 1]` instead of silently producing a degenerate sequence ([#19](https://github.com/eigenone/couchpotatoes-oss/issues/19)).
 - `createRandom` now throws a `RangeError` for numeric seeds that are not integers in `[0, 2^32 - 1]` instead of silently aliasing another seed ([#18](https://github.com/eigenone/couchpotatoes-oss/issues/18)).

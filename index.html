@@ -331,18 +331,18 @@
         <div>
           <p class="kicker">Idea to prototype</p>
           <h2>Describe your rules. Play tonight.</h2>
-          <p class="section-lede" style="margin-bottom:0">Define how your game works, and CouchPotatoes handles turn order, legal moves, shuffling and keeping every player in sync. Swap in our components or bring your own UI.</p>
-          <p class="note">Illustrative API. The engine is being designed in the open, so shapes may change. Come help decide.</p>
+          <p class="section-lede" style="margin-bottom:0">Define how your game works, and CouchPotatoes handles turn order, legal moves, seeded shuffles and showing each player only what they should see. Swap in our components or bring your own UI.</p>
+          <p class="note">Real engine API, still pre-1.0, so shapes may change. Come help decide.</p>
         </div>
-<pre class="code" tabindex="0" role="region" aria-label="Example game definition (scrollable code)"><code><span class="k">import</span> { defineGame, deck } <span class="k">from</span> <span class="s">'@couchpotatoes/engine'</span>
+<pre class="code" tabindex="0" role="region" aria-label="Example game definition (scrollable code)"><code><span class="k">import</span> { defineGame, standardDeck } <span class="k">from</span> <span class="s">'@couchpotatoes/engine'</span>
 
 <span class="k">export default</span> <span class="f">defineGame</span>({
   name: <span class="s">'High Card'</span>,
   players: { min: <span class="s">2</span>, max: <span class="s">6</span> },
 
-  <span class="f">setup</span>: ({ players, random }) =&gt; ({
-    deck: random.<span class="f">shuffle</span>(deck.<span class="f">standard52</span>()),
-    hands: players.<span class="f">map</span>(() =&gt; []),
+  <span class="f">setup</span>: ({ numPlayers, random }) =&gt; ({
+    deck: random.<span class="f">shuffle</span>(<span class="f">standardDeck</span>()),
+    hands: Array.<span class="f">from</span>({ length: numPlayers }, () =&gt; []),
   }),
 
   moves: {
@@ -351,7 +351,7 @@
     },
   },
 
-  <span class="c">// Turn order, validation and sync are handled for you</span>
+  <span class="c">// Turn order, validation and replays are handled for you</span>
   turn: { order: <span class="s">'clockwise'</span>, movesPerTurn: <span class="s">1</span> },
 })</code></pre>
       </div>
@@ -377,7 +377,7 @@
         <div class="grid grid-2" style="gap:32px 48px">
           <div class="principle"><div class="num">01</div><div><h3>Public roadmap &amp; discussions</h3><p>Design proposals, feature requests and decisions happen in GitHub Issues and Discussions, not behind closed doors.</p></div></div>
           <div class="principle"><div class="num">02</div><div><h3>Community-driven</h3><p>Anyone can propose ideas, report bugs, or contribute code, art, docs and example games.</p></div></div>
-          <div class="principle"><div class="num">03</div><div><h3>Small, reviewable changes</h3><p>Work lands through pull requests reviewed by maintainers and the community.</p></div></div>
+          <div class="principle"><div class="num">03</div><div><h3>Small, tested changes</h3><p>Work lands in small commits, each built and tested in CI on every push, and tied to a public issue.</p></div></div>
           <div class="principle"><div class="num">04</div><div><h3>Modular by design</h3><p>The engine, UX and frameworks stay loosely coupled. Adopt only the pieces you need.</p></div></div>
           <div class="principle"><div class="num">05</div><div><h3>Free and MIT licensed</h3><p>Use it for hobby projects, game jams, classrooms or commercial games. No strings attached.</p></div></div>
           <div class="principle"><div class="num">06</div><div><h3>Original games only</h3><p>Our examples showcase original designs and public-domain classics, and we respect the IP of existing games.</p></div></div>
@@ -389,13 +389,13 @@
       <div class="wrap">
         <p class="kicker">Where we are</p>
         <h2>Early days. Great time to join.</h2>
-        <p class="section-lede">The architecture and first components are taking shape now. Contributors joining today get to shape the direction of the project.</p>
+        <p class="section-lede">The engine core is built and tested: state, turns and phases, move validation, seeded randomness and per-player hidden information. Now we're building the pieces you see on screen, and contributors joining today get to shape them.</p>
         <ul class="roadmap">
-          <li><span class="pill now">Now</span>Core engine design: state model, turns &amp; phases, moves and seeded randomness</li>
-          <li><span class="pill next">Next</span>First UX components: cards, hands, decks and a basic board</li>
-          <li><span class="pill next">Next</span>Starter templates and an example card game</li>
+          <li><span class="pill now">Now</span>First UX components: hand layout, selection and keyboard support, then React cards, hands, decks and piles</li>
+          <li><span class="pill next">Next</span>Play the Crazy Eights example in your browser, built on those components</li>
+          <li><span class="pill next">Next</span>Starter templates for your own card game, and the first npm release</li>
           <li><span class="pill">Later</span>Online multiplayer, lobbies and matchmaking</li>
-          <li><span class="pill">Later</span>Rule simulation, bots and playtesting tools</li>
+          <li><span class="pill">Later</span>Smarter bots and playtesting tools</li>
         </ul>
         <p style="margin:24px 0 0"><a class="btn btn-ghost" href="https://github.com/eigenone/couchpotatoes-oss/discussions/11">Read the full roadmap →</a></p>
       </div>
@@ -412,7 +412,7 @@
           </details>
           <details>
             <summary>Can I use it right now?</summary>
-            <p>Not quite yet. We're designing the core engine in the open right now. Follow along on GitHub, weigh in on design discussions, and you'll be among the first to build with it.</p>
+            <p>For prototypes, yes. The engine and a complete Crazy Eights example are on GitHub with tests, so you can clone the repo and build on the example. It isn't on npm yet, and the API may still change before 1.0.</p>
           </details>
           <details>
             <summary>What kinds of games can I build?</summary>

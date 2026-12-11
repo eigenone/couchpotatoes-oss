@@ -31,7 +31,7 @@ CouchPotatoes is developed in the open:
 
 - **Public roadmap and discussions**: planning, design proposals and feature requests happen in GitHub Issues and Discussions.
 - **Community-driven**: anyone can propose ideas, report bugs, or contribute code, art, docs and examples.
-- **Small, reviewable changes**: work lands through pull requests that are reviewed by maintainers and the community.
+- **Small, tested changes**: work lands in small commits, each built and tested in CI on every push, and tied to a public issue. Outside contributions come in through pull requests.
 - **Modular by design**: the engine, UX components and frameworks are kept loosely coupled so you can adopt only the pieces you need.
 - **Original games only**: our examples and templates showcase original designs and public-domain classics, and we respect the intellectual property of existing games.
 
