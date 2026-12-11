@@ -13,6 +13,9 @@ The shared play surface of a game: a grid, a map, a track or a table layout. In 
 ### Deck
 An ordered stack of cards that players draw from. `standardDeck()` returns a fresh, ordered 52-card deck; shuffle it with `random.shuffle()`. See also [pile](#pile) and [hand](#hand).
 
+### Drag intent
+The game-level request a drag produces, such as "play card 2 onto the pile". Dragging with a pointer and playing with the keyboard both produce the same intent, so the game never needs to know which was used. `@couchpotatoes/ui-core` turns pointer movement and drop-target rectangles into intents.
+
 ### Game definition
 The description of a game, created with `defineGame()`: its name, player count, `setup`, `moves`, optional `turn` settings and `endIf`. A definition holds no running game; `createGame()` turns it into one.
 

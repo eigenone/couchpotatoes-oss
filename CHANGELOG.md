@@ -22,6 +22,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - New package `@couchpotatoes/ui-core`: framework-free hand focus and selection state (roving tabindex) and a keyboard-to-intent model (arrows, Home/End, Enter/Space, Escape; RTL aware) for card UIs ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
 - `@couchpotatoes/ui-core`: `layoutHand()` computes card positions, rotation and z-order for straight or fanned hands, overlapping evenly on narrow widths ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
 - `@couchpotatoes/ui-core`: an announcement queue (`createAnnouncer`, `announce`, `nextAnnouncement`) for polite live-region messages, with trimming, de-duplication and a bounded queue ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
+- `@couchpotatoes/ui-core`: drag intent helpers (`pressCard`, `moveDrag`, `releaseDrag`, `targetAt`) turn pointer movement and drop-target rectangles into a `PlayIntent`, and `playIntentFromEvent` gives the keyboard path the identical intent ([#26](https://github.com/eigenone/couchpotatoes-oss/issues/26)).
 
 ### Changed
 - Website and README now reflect what has shipped: the code sample uses the real engine API (`standardDeck`, `numPlayers`), the roadmap moves the engine core to done and UX components to now, the FAQ explains how to try it today, and the "how we build" note describes small CI-tested commits.

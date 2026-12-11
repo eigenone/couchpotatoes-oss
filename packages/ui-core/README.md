@@ -72,6 +72,26 @@ const { message, state } = nextAnnouncement(announcer) // message: 'You drew the
 
 Messages are trimmed, empty ones are ignored, a message identical to the one queued just before it is dropped, and the oldest are discarded past `maxQueue`. `clearAnnouncements` empties the queue. Write each message into the live region when `nextAnnouncement` returns it.
 
+## Drag intent
+
+Pointer drags and the keyboard produce the same `PlayIntent` (`{ type: 'play', indexes, target }`), so a game handles one shape. Drag state is immutable, like the hand; you feed it pointer positions and the rectangles of your drop targets:
+
+```ts
+import { moveDrag, pressCard, releaseDrag, playIntentFromEvent, applyIntent, keyToIntent } from '@couchpotatoes/ui-core'
+
+const targets = [{ id: 'pile', x: 100, y: 0, width: 50, height: 70 }]
+
+let drag = pressCard(2, { x: 10, y: 10 })           // pointerdown on the third card
+drag = moveDrag(drag, { x: 120, y: 30 }, targets)  // pointermove; `over` is 'pile'
+const { intent } = releaseDrag(drag)               // pointerup: { type: 'play', indexes: [2], target: 'pile' }
+
+// Keyboard: Enter twice on the focused card gives the same intent.
+const { event } = applyIntent(hand, keyToIntent('Enter')!)
+playIntentFromEvent(event, 'pile')
+```
+
+A press only becomes a drag after `threshold` pixels (default 4). Releasing outside every target, or without dragging, yields no intent and the card returns to the hand; `cancelDrag()` abandons a drag (Escape, `pointercancel`).
+
 ## Development
 
 ```sh
