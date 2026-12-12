@@ -30,3 +30,12 @@
 .cp-hand__item[data-selected='true'] { translate: 0 -0.75rem; }
 .cp-hand__item:focus-visible { outline: 3px solid var(--cp-focus, #1a73e8); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .cp-hand__item { transition: none; } }
+
+/* Deck and Pile: a stack with a count, and a top card. */
+.cp-deck { display: inline-flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+button.cp-deck { cursor: pointer; border-radius: var(--cp-card-radius, 0.4rem); }
+button.cp-deck:disabled { cursor: default; opacity: 0.6; }
+button.cp-deck:focus-visible { outline: 3px solid var(--cp-focus, #1a73e8); outline-offset: 2px; }
+.cp-deck__stack, .cp-pile__top { display: inline-block; min-inline-size: var(--cp-card-width, 4.5rem); min-block-size: calc(var(--cp-card-width, 4.5rem) * var(--cp-card-ratio, 1.4)); border: 1px dashed transparent; border-radius: var(--cp-card-radius, 0.4rem); }
+.cp-deck[data-empty='true'] .cp-deck__stack, .cp-pile[data-empty='true'] .cp-pile__top { border-color: var(--cp-card-border, #6b6b76); }
+.cp-pile[data-droppable='true'] .cp-pile__top { outline: 3px dashed var(--cp-focus, #1a73e8); outline-offset: 2px; }

@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- `@couchpotatoes/react`: `Deck` (a draw button with the card count in its accessible name) and `Pile` (top card, count and a `droppable` styling hook), neither of which exposes hidden cards ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
+
 ## [0.0.2] - 2026-12-11
 
 ### Added

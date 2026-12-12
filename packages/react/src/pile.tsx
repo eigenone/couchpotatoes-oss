@@ -1,0 +1,44 @@
+import type { CSSProperties } from 'react'
+import { Card, cardLabel } from './card.js'
+import type { CardProps, PlayingCard } from './card.js'
+
+export interface PileProps {
+  /** The top card, or undefined for an empty pile. */
+  top?: PlayingCard | undefined
+  /** Cards in the pile. Defaults to 1 when there is a top card, 0 otherwise. */
+  count?: number
+  /** Name of the pile, used in the accessible name. Defaults to "Discard pile". */
+  label?: string
+  /** Marks the pile as currently accepting a play, for styling and for drop-target lookups. */
+  droppable?: boolean
+  renderFace?: CardProps['renderFace']
+  renderBack?: CardProps['renderBack']
+  className?: string
+  style?: CSSProperties
+}
+
+/**
+ * A pile showing only its top card. The accessible name states the top card and the pile size
+ * ("Discard pile, top card Queen of hearts, 12 cards"), and is exposed as a group so a change
+ * of top card can be announced through the announcer. `droppable` sets `data-droppable`, which
+ * is the hook for highlighting a valid target during a play.
+ */
+export function Pile({ top, count, label = 'Discard pile', droppable, renderFace, renderBack, className, style }: PileProps) {
+  const size = Math.max(0, Math.floor(count ?? (top ? 1 : 0)))
+  const empty = size === 0 || top === undefined
+  const detail = empty ? 'empty' : `top card ${cardLabel(top)}, ${size} ${size === 1 ? 'card' : 'cards'}`
+  return (
+    <div
+      role="group"
+      aria-label={`${label}, ${detail}`}
+      className={className ? `cp-pile ${className}` : 'cp-pile'}
+      data-empty={empty}
+      data-droppable={droppable ? 'true' : undefined}
+      style={style}
+    >
+      <span className="cp-pile__top" aria-hidden="true">
+        {empty ? null : <Card card={top} renderFace={renderFace} renderBack={renderBack} />}
+      </span>
+    </div>
+  )
+}

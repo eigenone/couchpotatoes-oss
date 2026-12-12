@@ -32,9 +32,9 @@ export interface CardProps {
   /** Whether the face is showing. Defaults to true when `card` is given. */
   faceUp?: boolean
   /** Replaces the default face. */
-  renderFace?: (card: PlayingCard) => ReactNode
+  renderFace?: ((card: PlayingCard) => ReactNode) | undefined
   /** Replaces the default card back. */
-  renderBack?: () => ReactNode
+  renderBack?: (() => ReactNode) | undefined
   /** Accessible name override. Defaults to "Queen of hearts" face up and "Face-down card" otherwise. */
   label?: string
   className?: string

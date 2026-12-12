@@ -2,7 +2,7 @@
 
 Accessible React card components for CouchPotatoes games, built on [`@couchpotatoes/ui-core`](../ui-core). React is a peer dependency. Design decisions are recorded on [#6](https://github.com/eigenone/couchpotatoes-oss/issues/6); progress is tracked in [#27](https://github.com/eigenone/couchpotatoes-oss/issues/27).
 
-> ⚠️ **Early.** `Card` and `Hand` exist so far. `Deck`, `Pile`, the live-region announcer and a demo page are still to come.
+> ⚠️ **Early.** `Card`, `Hand`, `Deck` and `Pile` exist so far. The live-region announcer component and a demo page are still to come.
 
 ## Hand
 
@@ -18,6 +18,17 @@ import { Hand } from '@couchpotatoes/react'
 ```
 
 The hand is one tab stop. Arrow keys, Home and End move focus; Enter or Space selects the focused card and activating it again plays it (`selectionMode="multi"`: Space toggles, Enter plays the selection); Escape clears the selection and then calls `onCancel`. Clicks do the same. It is exposed as a listbox of options named like "Queen of hearts"; pass `direction="rtl"` to swap the left and right arrows.
+
+## Deck and Pile
+
+```tsx
+import { Deck, Pile } from '@couchpotatoes/react'
+
+<Deck count={view.stockCount} onDraw={draw} disabled={!myTurn} />   // "Draw pile, 24 cards, draw"
+<Pile top={view.top} count={view.discardCount} droppable={canPlay} /> // "Discard pile, top card Queen of hearts, 12 cards"
+```
+
+`Deck` is a native button when `onDraw` is given (Enter and Space work, and it is disabled when empty or `disabled`); without `onDraw` it is a display-only group. `Pile` shows only its top card and sets `data-droppable="true"` while `droppable` is set, as a styling hook for valid play targets. Both put the size in the accessible name and keep individual cards out of the accessibility tree, so neither leaks hidden cards. Override `label` to rename them.
 
 ## Card
 
