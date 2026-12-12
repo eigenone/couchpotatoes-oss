@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 - `@couchpotatoes/react`: `useAnnouncer` and `LiveRegion`, a polite live region that speaks queued game messages one at a time ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
 - `@couchpotatoes/react`: `Deck` (a draw button with the card count in its accessible name) and `Pile` (top card, count and a `droppable` styling hook), neither of which exposes hidden cards ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
+- Release workflow: a `release: vX.Y.Z` commit on main now creates the tag and GitHub pre-release automatically, with notes taken from this changelog.
 
 ## [0.0.2] - 2026-12-11
 

@@ -1,0 +1,50 @@
+name: Release
+
+# Tags and publishes a GitHub pre-release when a `release: vX.Y.Z[: Theme]`
+# commit lands on main. Notes are the commit body (minus trailers), the
+# CHANGELOG section for that version and a compare link.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: startsWith(github.event.head_commit.message, 'release: v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Create tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MSG: ${{ github.event.head_commit.message }}
+          SHA: ${{ github.sha }}
+        run: |
+          subject=$(printf '%s\n' "$MSG" | head -n1)
+          version=$(printf '%s' "$subject" | sed -E 's/^release: (v[0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          if ! printf '%s' "$version" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Could not parse a version from: $subject"; exit 1
+          fi
+          theme=$(printf '%s' "$subject" | sed -E 's/^release: v[0-9]+\.[0-9]+\.[0-9]+:? ?//')
+          title="$version${theme:+: $theme}"
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "Release $version already exists"; exit 0
+          fi
+          prev=$(git describe --tags --abbrev=0 "$SHA^" 2>/dev/null || true)
+          {
+            printf '%s\n' "$MSG" | tail -n +2 | grep -v '^Co-Authored-By:' | sed '/./,$!d'
+            echo
+            awk -v v="${version#v}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md
+            if [ -n "$prev" ]; then
+              echo
+              echo "**Full changelog:** https://github.com/${GITHUB_REPOSITORY}/compare/$prev...$version"
+            fi
+          } > notes.md
+          git tag "$version" "$SHA"
+          git push origin "$version"
+          gh release create "$version" --verify-tag --prerelease --title "$title" --notes-file notes.md
