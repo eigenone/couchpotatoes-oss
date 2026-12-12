@@ -43,6 +43,19 @@ import '@couchpotatoes/react/styles.css'
 
 A face-down card never puts its suit or rank in the DOM or its accessible name, so it is safe to render from a per-player view. Pass `renderFace` / `renderBack` to replace the plain default face and back.
 
+## Announcements
+
+```tsx
+import { LiveRegion, useAnnouncer } from '@couchpotatoes/react'
+
+const { announce, message } = useAnnouncer()
+// ...
+announce('Bob played the queen of hearts')
+<LiveRegion message={message} />
+```
+
+`useAnnouncer` wraps the `@couchpotatoes/ui-core` announcer: messages are queued, trimmed, de-duplicated and spoken one at a time, each held for `interval` ms (default 1000) so a burst of events is not collapsed into the last one. `clear()` drops anything waiting. `LiveRegion` is a visually hidden `role="status"` region (polite by default); render it once near the root. Write the message text from the game's per-player view, so hidden cards are never spoken.
+
 ## Theming
 
 Override CSS custom properties on any ancestor: `--cp-card-width`, `--cp-card-ratio`, `--cp-card-bg`, `--cp-card-fg`, `--cp-card-red`, `--cp-card-border`, `--cp-card-back-bg` and `--cp-card-radius`.
