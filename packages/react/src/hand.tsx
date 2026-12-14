@@ -11,6 +11,7 @@ import {
   type HandLayoutMode,
   type SelectionMode,
 } from '@couchpotatoes/ui-core'
+import { FLIP_DURATION_MS, flipKeyframes, type Placement } from './flip.js'
 import { Card, cardLabel, type CardProps, type PlayingCard } from './card.js'
 
 export interface HandProps {
@@ -82,6 +83,23 @@ export function Hand({
   const placed = layoutHand({ count: cards.length, width: available, cardWidth, mode: layout })
   const cardHeight = cardWidth * CARD_RATIO
   const arc = placed.cards.reduce((max, c) => Math.max(max, c.y), 0)
+
+  // FLIP: remember where each card was, and when the layout changes (a card is drawn or played,
+  // the width changes) animate every card from its old spot to its new one. Nothing animates on
+  // the first render. Under prefers-reduced-motion the cards fade instead of moving.
+  const previous = useRef<Placement[] | null>(null)
+  useLayoutEffect(() => {
+    const before = previous.current
+    previous.current = placed.cards.map((c) => ({ x: c.x, y: c.y, rotation: c.rotation }))
+    if (!before) return
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    placed.cards.forEach((c, i) => {
+      const el = items.current[i]
+      if (!el || typeof el.animate !== 'function') return
+      const frames = flipKeyframes(before[i], c, reduce)
+      if (frames) el.animate(frames, { duration: reduce ? 160 : FLIP_DURATION_MS, easing: 'ease-out' })
+    })
+  })
 
   function act(next: typeof state, event: ReturnType<typeof applyIntent>['event']) {
     setRaw(next)

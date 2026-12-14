@@ -2,7 +2,7 @@
 
 Accessible React card components for CouchPotatoes games, built on [`@couchpotatoes/ui-core`](../ui-core). React is a peer dependency. Design decisions are recorded on [#6](https://github.com/eigenone/couchpotatoes-oss/issues/6); progress is tracked in [#27](https://github.com/eigenone/couchpotatoes-oss/issues/27).
 
-> ⚠️ **Early.** `Card`, `Hand`, `Deck`, `Pile` and the live-region announcer (`useAnnouncer`, `LiveRegion`) exist so far. Card flips (with a fade under `prefers-reduced-motion`) are in; FLIP transitions for draw, play and fan, a Crazy Eights demo page and axe checks in both themes are still to come.
+> ⚠️ **Early.** `Card`, `Hand`, `Deck`, `Pile` and the live-region announcer (`useAnnouncer`, `LiveRegion`) exist so far. Card flips and `Hand` FLIP transitions (with a fade under `prefers-reduced-motion`) are in; a travelling animation for plays (card to pile), a Crazy Eights demo page and axe checks in both themes are still to come.
 
 ## Hand
 
@@ -16,6 +16,8 @@ import { Hand } from '@couchpotatoes/react'
   onPlay={(indexes) => play(view.hand[indexes[0]!])}
 />
 ```
+
+When the layout changes (a card is drawn or removed, the width changes, `layout` switches) each card slides from its old position to its new one with the Web Animations API; new cards ease in from below. Under `prefers-reduced-motion` they fade instead of moving, and nothing animates on first render.
 
 The hand is one tab stop. Arrow keys, Home and End move focus; Enter or Space selects the focused card and activating it again plays it (`selectionMode="multi"`: Space toggles, Enter plays the selection); Escape clears the selection and then calls `onCancel`. Clicks do the same. It is exposed as a listbox of options named like "Queen of hearts"; pass `direction="rtl"` to swap the left and right arrows.
 
