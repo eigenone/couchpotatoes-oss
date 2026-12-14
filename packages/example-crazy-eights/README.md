@@ -24,6 +24,7 @@ Simplified on purpose: no special cards besides the 8.
 | `candidates` and `game.legalMoves()` | bots and UI highlighting |
 | `playerView` and `game.view(player)`: your own hand, counts for opponents and the stock | `playerView` |
 | `endIf`, including a deadlock rule | `endIf` |
+| `playRandomGame()` for seeded bots and full-game tests | [`src/play.ts`](src/play.ts), [`test/crazy-eights.test.ts`](test/crazy-eights.test.ts) |
 | `replay()` from seed and move log | [`test/crazy-eights.test.ts`](test/crazy-eights.test.ts) |
 
 ## Try it
@@ -34,7 +35,7 @@ npm run build
 npm run play -w @couchpotatoes/example-crazy-eights -- my-seed 3   # seed, then number of players
 ```
 
-Bots pick random legal moves and print every move; the same seed always gives the same game.
+The demo uses `playRandomGame()` to pick seeded random legal moves, then prints the move log. The same seed and player count give the same game as a test using those settings.
 
 ```ts
 import { createGame } from '@couchpotatoes/engine'
