@@ -19,6 +19,11 @@
   font: 600 1rem/1 system-ui, sans-serif;
 }
 .cp-card[data-face='down'] { background: var(--cp-card-back-bg); }
+/* Flip: the new side scales in from the middle. Reduced motion gets a fade instead. */
+.cp-card[data-flipping='true'] { animation: cp-card-flip 240ms ease-out; }
+@keyframes cp-card-flip { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes cp-card-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cp-card[data-flipping='true'] { animation: cp-card-fade 160ms linear; } }
 .cp-card__front, .cp-card__back { display: block; block-size: 100%; }
 .cp-card__face-default { display: flex; flex-direction: column; align-items: flex-start; padding: 0.3rem 0.4rem; }
 .cp-card__face-default[data-suit='hearts'], .cp-card__face-default[data-suit='diamonds'] { color: var(--cp-card-red); }

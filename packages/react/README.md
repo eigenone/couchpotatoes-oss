@@ -2,7 +2,7 @@
 
 Accessible React card components for CouchPotatoes games, built on [`@couchpotatoes/ui-core`](../ui-core). React is a peer dependency. Design decisions are recorded on [#6](https://github.com/eigenone/couchpotatoes-oss/issues/6); progress is tracked in [#27](https://github.com/eigenone/couchpotatoes-oss/issues/27).
 
-> ⚠️ **Early.** `Card`, `Hand`, `Deck`, `Pile` and the live-region announcer (`useAnnouncer`, `LiveRegion`) exist so far. Flip and reduced-motion transitions, a Crazy Eights demo page and axe checks in both themes are still to come.
+> ⚠️ **Early.** `Card`, `Hand`, `Deck`, `Pile` and the live-region announcer (`useAnnouncer`, `LiveRegion`) exist so far. Card flips (with a fade under `prefers-reduced-motion`) are in; FLIP transitions for draw, play and fan, a Crazy Eights demo page and axe checks in both themes are still to come.
 
 ## Hand
 

@@ -1,4 +1,8 @@
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+
+/** Matches the longest flip animation in styles.css. */
+const FLIP_MS = 240
 
 /** Structurally compatible with the engine's `Card` (rank 1 = Ace, 11-13 = J, Q, K). */
 export interface PlayingCard {
@@ -49,12 +53,28 @@ export interface CardProps {
 export function Card({ card, faceUp, renderFace, renderBack, label, className, style }: CardProps) {
   const showFace = card !== undefined && (faceUp ?? true)
   const name = label ?? (showFace ? cardLabel(card) : 'Face-down card')
+  // Flip when the visible side changes after mount. CSS turns `data-flipping` into a scale
+  // (or, under prefers-reduced-motion, a fade); a timer clears it once the animation is over.
+  const [flipping, setFlipping] = useState(false)
+  const previous = useRef(showFace)
+  useEffect(() => {
+    if (previous.current !== showFace) {
+      previous.current = showFace
+      setFlipping(true)
+    }
+  }, [showFace])
+  useEffect(() => {
+    if (!flipping) return
+    const timer = setTimeout(() => setFlipping(false), FLIP_MS)
+    return () => clearTimeout(timer)
+  }, [flipping])
   return (
     <div
       role="img"
       aria-label={name}
       className={className ? `cp-card ${className}` : 'cp-card'}
       data-face={showFace ? 'up' : 'down'}
+      data-flipping={flipping ? 'true' : undefined}
       style={style}
     >
       {showFace ? (

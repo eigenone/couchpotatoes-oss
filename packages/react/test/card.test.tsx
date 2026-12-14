@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Card, cardLabel } from '../src/index.js'
 
 afterEach(cleanup)
@@ -36,5 +36,31 @@ describe('Card', () => {
     expect(screen.getByText('custom 3')).toBeTruthy()
     rerender(<Card faceUp={false} renderBack={() => <i>pattern</i>} label="Opponent card" />)
     expect(screen.getByRole('img', { name: 'Opponent card' }).textContent).toBe('pattern')
+  })
+
+  it('flips when the visible side changes, not on first render', () => {
+    const card = { suit: 'hearts', rank: 12 } as const
+    vi.useFakeTimers()
+    const { rerender } = render(<Card card={card} faceUp={false} />)
+    const el = screen.getByRole('img', { name: 'Face-down card' })
+    expect(el.hasAttribute('data-flipping')).toBe(false)
+    rerender(<Card card={card} faceUp />)
+    const up = screen.getByRole('img', { name: 'Queen of hearts' })
+    expect(up.getAttribute('data-flipping')).toBe('true')
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(up.hasAttribute('data-flipping')).toBe(false)
+    vi.useRealTimers()
+  })
+
+  it('does not flip when only the label or card changes on the same side', () => {
+    const { rerender } = render(<Card card={{ suit: 'hearts', rank: 12 }} />)
+    rerender(<Card card={{ suit: 'spades', rank: 3 }} />)
+    expect(screen.getByRole('img', { name: '3 of spades' }).hasAttribute('data-flipping')).toBe(false)
+  })
+
+  it('ships a reduced-motion fade for the flip', async () => {
+    const { readFile } = await import('node:fs/promises')
+    const css = await readFile(`${process.cwd()}/packages/react/src/styles.css`, 'utf8')
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)[^}]*data-flipping[^}]*cp-card-fade/)
   })
 })
