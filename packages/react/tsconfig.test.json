@@ -5,7 +5,11 @@
     "lib": ["ES2022", "DOM"],
     "jsx": "react-jsx",
     "types": ["node"],
-    "paths": { "@couchpotatoes/ui-core": ["../ui-core/src/index.ts"] }
+    "paths": {
+      "@couchpotatoes/ui-core": ["../ui-core/src/index.ts"],
+      "@couchpotatoes/engine": ["../engine/src/index.ts"],
+      "@couchpotatoes/example-crazy-eights": ["../example-crazy-eights/src/index.ts"]
+    }
   },
   "include": ["src", "test"]
 }

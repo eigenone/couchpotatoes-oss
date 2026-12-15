@@ -6,6 +6,7 @@ export default defineConfig({
     // Run dependent packages against workspace sources, so tests do not need a build first.
     alias: {
       '@couchpotatoes/engine': fileURLToPath(new URL('./packages/engine/src/index.ts', import.meta.url)),
+      '@couchpotatoes/example-crazy-eights': fileURLToPath(new URL('./packages/example-crazy-eights/src/index.ts', import.meta.url)),
       '@couchpotatoes/ui-core': fileURLToPath(new URL('./packages/ui-core/src/index.ts', import.meta.url)),
     },
   },

@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `@couchpotatoes/react`: `Deck` (a draw button with the card count in its accessible name) and `Pile` (top card, count and a `droppable` styling hook), neither of which exposes hidden cards ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
 - `@couchpotatoes/react`: `Card` flips when its visible side changes (a scale in the default stylesheet, a short fade under `prefers-reduced-motion`) ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
 - `@couchpotatoes/react`: `Hand` animates cards to their new positions when the layout changes (FLIP via the Web Animations API; new cards ease in, and everything fades instead of moving under `prefers-reduced-motion`) ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
+- `@couchpotatoes/react`: a test plays a full Crazy Eights game with the keyboard only, through `Hand`, `Deck`, `Pile`, a suit chooser for 8s and the announcer, and checks that an illegal card is rejected with a spoken reason ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
 - Release workflow: a `release: vX.Y.Z` commit on main now creates the tag and GitHub pre-release automatically, with notes taken from this changelog.
 
 ## [0.0.2] - 2026-12-11
