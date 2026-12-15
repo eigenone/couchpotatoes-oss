@@ -2,7 +2,7 @@
 
 Accessible React card components for CouchPotatoes games, built on [`@couchpotatoes/ui-core`](../ui-core). React is a peer dependency. Design decisions are recorded on [#6](https://github.com/eigenone/couchpotatoes-oss/issues/6); progress is tracked in [#27](https://github.com/eigenone/couchpotatoes-oss/issues/27).
 
-> ⚠️ **Early.** `Card`, `Hand`, `Deck`, `Pile` and the live-region announcer (`useAnnouncer`, `LiveRegion`) exist so far. Card flips and `Hand` FLIP transitions (with a fade under `prefers-reduced-motion`) are in; a full Crazy Eights game is covered by a keyboard-only test (`test/crazy-eights.test.tsx`). A travelling animation for plays (card to pile), a browser demo page and axe checks in both themes are still to come.
+> ⚠️ **Early.** `Card`, `Hand`, `Deck`, `Pile` and the live-region announcer (`useAnnouncer`, `LiveRegion`) exist so far. Card flips and `Hand` FLIP transitions (with a fade under `prefers-reduced-motion`) are in; a full Crazy Eights game is covered by a keyboard-only test (`test/crazy-eights.test.tsx`). Axe checks run in both themes (`test/a11y.test.tsx`). A travelling animation for plays (card to pile) and a browser demo page are still to come.
 
 ## Hand
 
@@ -61,3 +61,5 @@ announce('Bob played the queen of hearts')
 ## Theming
 
 Override CSS custom properties on any ancestor: `--cp-card-width`, `--cp-card-ratio`, `--cp-card-bg`, `--cp-card-fg`, `--cp-card-red`, `--cp-card-border`, `--cp-card-back-bg` and `--cp-card-radius`.
+
+The default palette has a light and a dark variant, both checked for WCAG AA contrast in the tests (4.5:1 for text, 3:1 for card borders). Dark applies under `prefers-color-scheme: dark`, or whenever an ancestor (usually `<html>`) has `data-theme="dark"`; `data-theme="light"` opts out of the system preference.

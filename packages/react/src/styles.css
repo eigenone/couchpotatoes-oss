@@ -2,7 +2,7 @@
 .cp-card {
   --cp-card-width: 4.5rem;
   --cp-card-ratio: 1.4;
-  --cp-card-bg: #fff;
+  --cp-card-bg: #ffffff;
   --cp-card-fg: #1b1b1f;
   --cp-card-red: #b3261e;
   --cp-card-border: #6b6b76;
@@ -18,6 +18,11 @@
   color: var(--cp-card-fg);
   font: 600 1rem/1 system-ui, sans-serif;
 }
+/* Dark palette: follows the system setting, or force it with data-theme="dark" on any ancestor (and "light" to opt out). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cp-card { --cp-card-bg: #1e1e24; --cp-card-fg: #ececf1; --cp-card-red: #ff8a80; --cp-card-border: #9a9aa6; --cp-card-back-bg: #3b5ba5; }
+}
+[data-theme='dark'] .cp-card { --cp-card-bg: #1e1e24; --cp-card-fg: #ececf1; --cp-card-red: #ff8a80; --cp-card-border: #9a9aa6; --cp-card-back-bg: #3b5ba5; }
 .cp-card[data-face='down'] { background: var(--cp-card-back-bg); }
 /* Flip: the new side scales in from the middle. Reduced motion gets a fade instead. */
 .cp-card[data-flipping='true'] { animation: cp-card-flip 240ms ease-out; }
