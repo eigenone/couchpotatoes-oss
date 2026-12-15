@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { Card, cardLabel } from './card.js'
 import type { CardProps, PlayingCard } from './card.js'
+import { TRAVEL_DURATION_MS, centreOf, land, travelKeyframes } from './travel.js'
 
 export interface PileProps {
   /** The top card, or undefined for an empty pile. */
@@ -27,6 +28,21 @@ export function Pile({ top, count, label = 'Discard pile', droppable, renderFace
   const size = Math.max(0, Math.floor(count ?? (top ? 1 : 0)))
   const empty = size === 0 || top === undefined
   const detail = empty ? 'empty' : `top card ${cardLabel(top)}, ${size} ${size === 1 ? 'card' : 'cards'}`
+  // A card played from a Hand travels from where it was to the pile. Nothing else animates here.
+  const topEl = useRef<HTMLSpanElement | null>(null)
+  const seen = useRef<string | null>(null)
+  const topName = empty ? null : cardLabel(top)
+  useLayoutEffect(() => {
+    const changed = seen.current !== null && seen.current !== topName
+    seen.current = topName
+    const el = topEl.current
+    if (!changed || topName === null || !el || typeof el.animate !== 'function') return
+    const from = land('pile')
+    const to = centreOf(el)
+    if (!from || !to) return
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.animate(travelKeyframes(from, to, reduce), { duration: reduce ? 160 : TRAVEL_DURATION_MS, easing: 'ease-out' })
+  }, [topName])
   return (
     <div
       role="group"
@@ -36,7 +52,7 @@ export function Pile({ top, count, label = 'Discard pile', droppable, renderFace
       data-droppable={droppable ? 'true' : undefined}
       style={style}
     >
-      <span className="cp-pile__top" aria-hidden="true">
+      <span ref={topEl} className="cp-pile__top" aria-hidden="true">
         {empty ? null : <Card card={top} renderFace={renderFace} renderBack={renderBack} />}
       </span>
     </div>

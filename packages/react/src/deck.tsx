@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { Card } from './card.js'
 import type { CardProps } from './card.js'
+import { centreOf, launch } from './travel.js'
 
 export interface DeckProps {
   /** Number of cards left. */
@@ -31,10 +32,11 @@ export function Deck({ count, onDraw, disabled, label = 'Draw pile', renderBack,
   const size = Math.max(0, Math.floor(count))
   const name = `${label}, ${size === 0 ? 'empty' : cards(size)}`
   const cls = className ? `cp-deck ${className}` : 'cp-deck'
+  const stack = useRef<HTMLSpanElement | null>(null)
   const back = <Card faceUp={false} label="" renderBack={renderBack} />
   const body = (
     <>
-      <span className="cp-deck__stack" aria-hidden="true">{size === 0 ? null : back}</span>
+      <span ref={stack} className="cp-deck__stack" aria-hidden="true">{size === 0 ? null : back}</span>
       <span className="cp-deck__count" aria-hidden="true">{size}</span>
     </>
   )
@@ -52,7 +54,10 @@ export function Deck({ count, onDraw, disabled, label = 'Draw pile', renderBack,
       aria-label={size === 0 ? name : `${name}, draw`}
       data-empty={size === 0}
       disabled={disabled || size === 0}
-      onClick={onDraw}
+      onClick={() => {
+        launch('hand', centreOf(stack.current))
+        onDraw()
+      }}
       style={style}
     >
       {body}

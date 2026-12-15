@@ -12,6 +12,7 @@ import {
   type SelectionMode,
 } from '@couchpotatoes/ui-core'
 import { FLIP_DURATION_MS, flipKeyframes, type Placement } from './flip.js'
+import { TRAVEL_DURATION_MS, centreOf, land, launch, travelKeyframes } from './travel.js'
 import { Card, cardLabel, type CardProps, type PlayingCard } from './card.js'
 
 export interface HandProps {
@@ -93,9 +94,16 @@ export function Hand({
     previous.current = placed.cards.map((c) => ({ x: c.x, y: c.y, rotation: c.rotation }))
     if (!before) return
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    // A card drawn from a Deck travels from the deck instead of easing in from below.
+    const drawnFrom = placed.cards.length > before.length ? land('hand') : undefined
     placed.cards.forEach((c, i) => {
       const el = items.current[i]
       if (!el || typeof el.animate !== 'function') return
+      const to = drawnFrom && !before[i] ? centreOf(el) : undefined
+      if (drawnFrom && to) {
+        el.animate(travelKeyframes(drawnFrom, to, reduce, c.rotation), { duration: reduce ? 160 : TRAVEL_DURATION_MS, easing: 'ease-out' })
+        return
+      }
       const frames = flipKeyframes(before[i], c, reduce)
       if (frames) el.animate(frames, { duration: reduce ? 160 : FLIP_DURATION_MS, easing: 'ease-out' })
     })
@@ -103,7 +111,10 @@ export function Hand({
 
   function act(next: typeof state, event: ReturnType<typeof applyIntent>['event']) {
     setRaw(next)
-    if (event?.type === 'play') onPlay?.(event.indexes)
+    if (event?.type === 'play') {
+      launch('pile', centreOf(items.current[event.indexes[0] ?? -1]))
+      onPlay?.(event.indexes)
+    }
     else if (event?.type === 'cancel') onCancel?.()
   }
 

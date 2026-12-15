@@ -2,7 +2,7 @@
 
 Accessible React card components for CouchPotatoes games, built on [`@couchpotatoes/ui-core`](../ui-core). React is a peer dependency. Design decisions are recorded on [#6](https://github.com/eigenone/couchpotatoes-oss/issues/6); progress is tracked in [#27](https://github.com/eigenone/couchpotatoes-oss/issues/27).
 
-> ⚠️ **Early.** `Card`, `Hand`, `Deck`, `Pile` and the live-region announcer (`useAnnouncer`, `LiveRegion`) exist so far. Card flips and `Hand` FLIP transitions (with a fade under `prefers-reduced-motion`) are in; a full Crazy Eights game is covered by a keyboard-only test (`test/crazy-eights.test.tsx`). Axe checks run in both themes (`test/a11y.test.tsx`). A travelling animation for plays (card to pile) and a browser demo page are still to come.
+> ⚠️ **Early.** `Card`, `Hand`, `Deck`, `Pile` and the live-region announcer (`useAnnouncer`, `LiveRegion`) exist so far. Card flips and `Hand` FLIP transitions (with a fade under `prefers-reduced-motion`) are in; a full Crazy Eights game is covered by a keyboard-only test (`test/crazy-eights.test.tsx`). Axe checks run in both themes (`test/a11y.test.tsx`). Played cards travel from the `Hand` to the `Pile` and drawn cards from the `Deck` to the `Hand`. A browser demo page is still to come.
 
 ## Hand
 
@@ -31,6 +31,10 @@ import { Deck, Pile } from '@couchpotatoes/react'
 ```
 
 `Deck` is a native button when `onDraw` is given (Enter and Space work, and it is disabled when empty or `disabled`); without `onDraw` it is a display-only group. `Pile` shows only its top card and sets `data-droppable="true"` while `droppable` is set, as a styling hook for valid play targets. Both put the size in the accessible name and keep individual cards out of the accessibility tree, so neither leaks hidden cards. Override `label` to rename them.
+
+## Travel between components
+
+When a card is played from a `Hand` and the `Pile` then shows a new top card, the pile's top card slides in from where the played card was; when a `Deck` is drawn from and the `Hand` grows, the new card slides in from the deck. This needs no wiring: the components coordinate through a short-lived record of where the card left (valid for 1.5 s, used once). Changes that did not start from a click or key press in these components, such as an opponent's move, are not animated. Under `prefers-reduced-motion` the card fades in place instead of moving.
 
 ## Card
 
