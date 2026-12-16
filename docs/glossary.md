@@ -16,6 +16,9 @@ An ordered stack of cards that players draw from. `standardDeck()` returns a fre
 ### Drag intent
 The game-level request a drag produces, such as "play card 2 onto the pile". Dragging with a pointer and playing with the keyboard both produce the same intent, so the game never needs to know which was used. `@couchpotatoes/ui-core` turns pointer movement and drop-target rectangles into intents.
 
+### FLIP
+A technique for animating something that has already moved: measure where it was (*First*) and where it is now (*Last*), then *Invert* the difference with a transform so it appears to still be at the old spot, and *Play* the animation back to zero. `@couchpotatoes/react` uses it to slide cards in a [hand](#hand) to their new positions and to travel a played or drawn card between the hand, the [pile](#pile) and the [deck](#deck). Under [reduced motion](#reduced-motion) it fades instead.
+
 ### Game definition
 The description of a game, created with `defineGame()`: its name, player count, `setup`, `moves`, optional `turn` settings and `endIf`. A definition holds no running game; `createGame()` turns it into one.
 
@@ -28,7 +31,7 @@ In the UI, a hand is also one keyboard tab stop (a *roving tabindex*): arrow key
 A [move](#move) that is allowed right now, for the current player, in the current state. Today the engine only checks a move when it is attempted (a move returns `invalid(reason)` to reject it). **(planned)** Listing every legal move up front is tracked in [#4](https://github.com/eigenone/couchpotatoes-oss/issues/4).
 
 ### Live region
-A part of a web page that screen readers read out when its text changes, without moving focus. A *polite* live region (`aria-live="polite"`) waits until the user is idle. Card UIs use one to announce what happened ("Bob played an 8 and called hearts"); the game supplies the text so [hidden information](#public-vs-private-state) stays hidden. `@couchpotatoes/ui-core` provides the announcement queue.
+A part of a web page that screen readers read out when its text changes, without moving focus. A *polite* live region (`aria-live="polite"`) waits until the user is idle. Card UIs use one to announce what happened ("Bob played an 8 and called hearts"); the game supplies the text so [hidden information](#public-vs-private-state) stays hidden. `@couchpotatoes/ui-core` provides the announcement queue, and `@couchpotatoes/react` wraps it as `useAnnouncer` and `LiveRegion`.
 
 ### Move
 A named function in a game definition that changes the [state](#state) on behalf of the current player, such as `draw` or `playCard`. A move works on a copy of the state and is committed only if it succeeds. Returning `invalid(reason)` rejects it and leaves no trace. Every successful move is recorded in the [move log](#move-log).
@@ -50,6 +53,9 @@ What one [player](#player) is allowed to know about a game: their filtered [stat
 
 ### Public vs private state
 *Public* state is information every player may see, such as the cards on the table. *Private* state is information only one player (or nobody) may see, such as a [hand](#hand) or the undrawn [deck](#deck). The engine keeps one state object and a game's `playerView` function decides what each player gets to see of it; see [player view](#player-view).
+
+### Reduced motion
+An operating-system setting (the `prefers-reduced-motion` media query) for people who are made uncomfortable by movement on screen. The card components respect it: cards fade in place rather than sliding, spinning or scaling. See [FLIP](#flip).
 
 ### Round
 **(planned)** A group of [turns](#turn) after which something resets or is scored, for example "everyone has played once". The engine counts turns only; rounds are covered by [#2](https://github.com/eigenone/couchpotatoes-oss/issues/2).
