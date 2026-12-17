@@ -41,6 +41,7 @@ CouchPotatoes is developed in the open:
 |---|---|---|
 | [`@couchpotatoes/engine`](packages/engine) | Game state, turns, moves, validation and seeded randomness | Early skeleton |
 | [`@couchpotatoes/ui-core`](packages/ui-core) | Framework-free UI logic: hand focus and selection, keyboard model | Early |
+| [`@couchpotatoes/react`](packages/react) | Accessible React cards: `Card`, `Hand`, `Deck`, `Pile` and a live-region announcer | Early |
 | [`@couchpotatoes/example-crazy-eights`](packages/example-crazy-eights) | Crazy Eights (public domain): a complete example game and starter template | Example |
 
 ## Project status
