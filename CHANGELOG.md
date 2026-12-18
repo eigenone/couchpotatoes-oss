@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `@couchpotatoes/react`: a played card now travels from the `Hand` to the `Pile`, and a drawn card from the `Deck` to the `Hand` (fading in place under `prefers-reduced-motion`; opponents' moves are not animated) ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
 - `@couchpotatoes/react`: a test plays a full Crazy Eights game with the keyboard only, through `Hand`, `Deck`, `Pile`, a suit chooser for 8s and the announcer, and checks that an illegal card is rejected with a spoken reason ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
 - `@couchpotatoes/react`: the default card palette gains a dark variant (`prefers-color-scheme: dark` or `data-theme="dark"`), and axe-core tests run against the components and a Crazy Eights table in both themes, with the palettes checked for WCAG AA contrast ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
+- `@couchpotatoes/example-crazy-eights-web`: a private demo package that plays Crazy Eights against a bot in the browser with `Hand`, `Deck`, `Pile` and `LiveRegion`, bundled with vite ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
 - Release workflow: a `release: vX.Y.Z` commit on main now creates the tag and GitHub pre-release automatically, with notes taken from this changelog.
 
 ## [0.0.2] - 2026-12-11

@@ -1,0 +1,23 @@
+{
+  "name": "@couchpotatoes/example-crazy-eights-web",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A playable browser Crazy Eights table built on @couchpotatoes/react: you against a bot",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@couchpotatoes/engine": "0.0.2",
+    "@couchpotatoes/example-crazy-eights": "0.0.1",
+    "@couchpotatoes/react": "0.0.2",
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

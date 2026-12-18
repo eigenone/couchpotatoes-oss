@@ -10,7 +10,7 @@
     "build": "npm run build --workspaces --if-present",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p packages/engine/tsconfig.test.json && tsc -p packages/ui-core/tsconfig.test.json && tsc -p packages/react/tsconfig.test.json && tsc -p packages/example-crazy-eights/tsconfig.test.json"
+    "typecheck": "tsc -p packages/engine/tsconfig.test.json && tsc -p packages/ui-core/tsconfig.test.json && tsc -p packages/react/tsconfig.test.json && tsc -p packages/example-crazy-eights/tsconfig.test.json && tsc -p packages/example-crazy-eights-web/tsconfig.json"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",

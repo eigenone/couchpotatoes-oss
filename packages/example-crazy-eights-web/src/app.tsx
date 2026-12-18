@@ -1,0 +1,99 @@
+import { createGame, createRandom, type Suit } from '@couchpotatoes/engine'
+import { crazyEights, type CrazyEightsView } from '@couchpotatoes/example-crazy-eights'
+import { Deck, Hand, LiveRegion, Pile, cardLabel, useAnnouncer } from '@couchpotatoes/react'
+import { useEffect, useRef, useState } from 'react'
+
+const SUITS: Suit[] = ['clubs', 'diamonds', 'hearts', 'spades']
+const HUMAN = 0
+const BOT_DELAY_MS = 700
+
+const newSeed = () => `demo-${Date.now()}`
+
+export function App() {
+  const [round, setRound] = useState(newSeed)
+  return <Table key={round} seed={round} onRestart={() => setRound(newSeed())} />
+}
+
+/** You (seat 1) against a random bot (seat 2). Every move goes through the engine, so illegal plays are rejected with a reason. */
+function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
+  const game = useRef(createGame(crazyEights, { numPlayers: 2, seed })).current
+  const bot = useRef(createRandom(`${seed}:bot`)).current
+  const [, rerender] = useState(0)
+  const [calling, setCalling] = useState<number | undefined>()
+  const { announce, message } = useAnnouncer({ interval: 0 })
+
+  const seat = game.currentPlayer
+  const view = game.view(HUMAN).state as CrazyEightsView
+  const hand = view.hands[HUMAN]!
+  const top = view.discard[view.discard.length - 1]!
+  const winners = game.result?.winners
+  const myTurn = !winners && seat === HUMAN
+
+  // The bot moves after a short pause so you can see what it did.
+  useEffect(() => {
+    if (winners || seat === HUMAN) return
+    const timer = setTimeout(() => {
+      const call = bot.pick(game.legalMoves())
+      const before = game.state.hands[seat]!.slice()
+      const result = game.move(call.move as 'play', ...(call.args as [number, Suit?]))
+      if (result.ok) {
+        const [index] = call.args as [number?]
+        const what = call.move === 'play' ? `played the ${cardLabel(before[index!]!)}` : call.move === 'draw' ? 'drew a card' : 'passed'
+        announce(`Opponent ${what}`)
+      }
+      rerender((n) => n + 1)
+    }, BOT_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [seat, winners, game, bot, announce, rerender])
+
+  function human(ok: boolean, text: string, error?: string) {
+    announce(ok ? text : (error ?? 'That move is not allowed'))
+    rerender((n) => n + 1)
+  }
+
+  function play(index: number, suit?: Suit) {
+    const card = hand[index]!
+    const result = game.move('play', index, suit)
+    setCalling(undefined)
+    human(result.ok, `You played the ${cardLabel(card)}`, result.ok ? undefined : result.reason)
+  }
+
+  function simple(name: 'draw' | 'pass', text: string) {
+    const result = game.move(name)
+    human(result.ok, text, result.ok ? undefined : result.reason)
+  }
+
+  return (
+    <main className="table" aria-label="Crazy Eights">
+      <h1>Crazy Eights</h1>
+      <LiveRegion message={message} />
+      <p>
+        {winners ? (winners.includes(HUMAN) ? 'You win!' : 'The opponent wins.') : myTurn ? 'Your turn.' : 'Opponent is thinking…'} Suit in play:{' '}
+        <strong>{view.activeSuit}</strong>. Opponent holds {view.handSizes[1]} cards.
+      </p>
+      <div className="felt">
+        <Deck count={view.stockCount} onDraw={() => myTurn && simple('draw', 'You drew a card')} />
+        <Pile top={top} count={view.discard.length} />
+      </div>
+      <div className="actions">
+        <button type="button" disabled={!myTurn} onClick={() => simple('pass', 'You passed')}>Pass</button>
+        <button type="button" onClick={onRestart}>New game</button>
+      </div>
+      <Hand
+        label="Your hand"
+        cards={hand}
+        width={560}
+        onPlay={([index]) => myTurn && (hand[index!]!.rank === 8 ? setCalling(index) : play(index!))}
+      />
+      {calling !== undefined && myTurn && (
+        <div className="actions" role="group" aria-label="Call a suit">
+          {SUITS.map((suit, i) => (
+            <button key={suit} type="button" autoFocus={i === 0} onClick={() => play(calling, suit)}>
+              Call {suit}
+            </button>
+          ))}
+        </div>
+      )}
+    </main>
+  )
+}
