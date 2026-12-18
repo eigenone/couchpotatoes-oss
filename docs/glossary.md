@@ -28,7 +28,7 @@ The cards (or other items) a player holds. Usually a [private state](#public-vs-
 In the UI, a hand is also one keyboard tab stop (a *roving tabindex*): arrow keys move focus between cards and Enter/Space select or play. `@couchpotatoes/ui-core` models this focus and selection state, and its `layoutHand` computes where each card of a straight or *fanned* (rotated along an arc) hand sits, overlapping cards evenly when space is tight.
 
 ### Legal move
-A [move](#move) that is allowed right now, for the current player, in the current state. Today the engine only checks a move when it is attempted (a move returns `invalid(reason)` to reject it). **(planned)** Listing every legal move up front is tracked in [#4](https://github.com/eigenone/couchpotatoes-oss/issues/4).
+A [move](#move) that is allowed right now, for the current player, in the current state. A move rejects itself by returning `invalid(reason)`. `game.validate(name, ...args)` dry-runs a move without changing anything, and `game.legalMoves()` lists the moves that pass, from the candidates the game proposes. Use it to highlight playable cards or drive a bot.
 
 ### Live region
 A part of a web page that screen readers read out when its text changes, without moving focus. A *polite* live region (`aria-live="polite"`) waits until the user is idle. Card UIs use one to announce what happened ("Bob played an 8 and called hearts"); the game supplies the text so [hidden information](#public-vs-private-state) stays hidden. `@couchpotatoes/ui-core` provides the announcement queue, and `@couchpotatoes/react` wraps it as `useAnnouncer` and `LiveRegion`.
@@ -44,6 +44,9 @@ A named section of a game with its own rules, such as "auction", "play" and "sco
 
 ### Pile
 An unordered or loosely ordered group of cards on the table, such as a discard pile or a trick. A [deck](#deck) is a pile you draw from. In code, a pile is a plain array in the [state](#state).
+
+### Playout
+A game played from start to finish by picking a random legal move each turn, with a seeded generator so the same [seed](#seed) gives the same game. `playRandomGame()` returns the finished game and how it ended (`"finished"`, `"stuck"` or `"max-moves"`). Playouts are used to fuzz a game's rules and check that every game terminates.
 
 ### Player
 A person (or bot) taking part in a game. A player occupies a [seat](#seat), and the engine identifies them by that seat index.
