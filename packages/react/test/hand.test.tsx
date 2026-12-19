@@ -16,10 +16,24 @@ function options() {
 }
 
 describe('Hand', () => {
+  it('names each option so it contains the visible face text (label in name)', () => {
+    render(<Hand cards={cards} label="Your hand" width={400} />)
+    for (const o of options()) {
+      const visible = o.querySelector('.cp-card__face-default')?.textContent ?? ''
+      expect(visible).not.toBe('')
+      expect(o.getAttribute('aria-label')?.startsWith(visible)).toBe(true)
+    }
+  })
+
+
   it('is a labelled listbox with one option per card and a single tab stop', () => {
     render(<Hand cards={cards} label="Your hand" width={400} />)
     expect(screen.getByRole('listbox', { name: 'Your hand' })).toBeTruthy()
-    expect(options().map((o) => o.getAttribute('aria-label'))).toEqual(['Queen of hearts', '7 of spades', 'Ace of clubs'])
+    expect(options().map((o) => o.getAttribute('aria-label'))).toEqual([
+      'Q♥, Queen of hearts',
+      '7♠, 7 of spades',
+      'A♣, Ace of clubs',
+    ])
     expect(options().map((o) => o.tabIndex)).toEqual([0, -1, -1])
   })
 

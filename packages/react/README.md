@@ -19,7 +19,7 @@ import { Hand } from '@couchpotatoes/react'
 
 When the layout changes (a card is drawn or removed, the width changes, `layout` switches) each card slides from its old position to its new one with the Web Animations API; new cards ease in from below. Under `prefers-reduced-motion` they fade instead of moving, and nothing animates on first render.
 
-The hand is one tab stop. Arrow keys, Home and End move focus; Enter or Space selects the focused card and activating it again plays it (`selectionMode="multi"`: Space toggles, Enter plays the selection); Escape clears the selection and then calls `onCancel`. Clicks do the same. It is exposed as a listbox of options named like "Queen of hearts"; pass `direction="rtl"` to swap the left and right arrows.
+The hand is one tab stop. Arrow keys, Home and End move focus; Enter or Space selects the focused card and activating it again plays it (`selectionMode="multi"`: Space toggles, Enter plays the selection); Escape clears the selection and then calls `onCancel`. Clicks do the same. It is exposed as a listbox of options named like "Q♥, Queen of hearts" (the visible face text first, so speech-input users can target what they see; with a custom `renderFace` the name is just "Queen of hearts"); pass `direction="rtl"` to swap the left and right arrows.
 
 ## Deck and Pile
 

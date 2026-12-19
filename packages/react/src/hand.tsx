@@ -13,7 +13,7 @@ import {
 } from '@couchpotatoes/ui-core'
 import { FLIP_DURATION_MS, flipKeyframes, type Placement } from './flip.js'
 import { TRAVEL_DURATION_MS, centreOf, land, launch, travelKeyframes } from './travel.js'
-import { Card, cardLabel, type CardProps, type PlayingCard } from './card.js'
+import { Card, cardFaceText, cardLabel, type CardProps, type PlayingCard } from './card.js'
 
 export interface HandProps {
   /** The cards in hand order. An `undefined` entry is a card whose identity is hidden. */
@@ -152,7 +152,13 @@ export function Hand({
     >
       {cards.map((card, i): ReactNode => {
         const p = placed.cards[i]
-        const name = card && faceUp ? cardLabel(card) : 'Face-down card'
+        // WCAG 2.5.3 (Label in Name): with the default face the name starts with the visible text.
+        const name =
+          card && faceUp
+            ? renderFace
+              ? cardLabel(card)
+              : `${cardFaceText(card)}, ${cardLabel(card)}`
+            : 'Face-down card'
         return (
           <div
             key={i}

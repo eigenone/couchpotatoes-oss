@@ -59,7 +59,7 @@ describe('cards travelling between components', () => {
         <Pile top={{ suit: 'clubs', rank: 2 }} count={1} />
       </>,
     )
-    const option = screen.getByRole('option', { name: 'Queen of hearts' })
+    const option = screen.getByRole('option', { name: 'Q♥, Queen of hearts' })
     fireEvent.click(option)
     fireEvent.click(option)
     rerender(

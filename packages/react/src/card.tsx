@@ -19,6 +19,11 @@ export function cardLabel(card: PlayingCard): string {
   return `${RANK_NAMES[card.rank] ?? card.rank} of ${card.suit}`
 }
 
+/** Visible text of the default face, e.g. "K♣". */
+export function cardFaceText(card: PlayingCard): string {
+  return `${RANK_SHORT[card.rank] ?? card.rank}${SUIT_SYMBOLS[card.suit]}`
+}
+
 /** The plain default face: rank and suit as text plus the suit symbol, hidden from assistive tech. */
 export function DefaultFace({ card }: { card: PlayingCard }) {
   const rank = RANK_SHORT[card.rank] ?? String(card.rank)

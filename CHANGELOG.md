@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- react: `Hand` options are now named with their visible face text first ("Q♥, Queen of hearts"), satisfying WCAG 2.5.3 Label in Name. Exports `cardFaceText`. (#29)
+
 ## [0.0.3] - 2026-12-18
 
 ### Added
