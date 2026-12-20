@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { App } from '../src/app.js'
+import { App, describeResult } from '../src/app.js'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -43,5 +43,12 @@ describe('Crazy Eights browser demo', () => {
     fireEvent.click(screen.getByRole('button', { name: 'New game' }))
     expect(screen.getAllByRole('option')).toHaveLength(7)
     expect(status()).toContain('Your turn.')
+  })
+
+  it('describes the outcome for the status line and live region', () => {
+    expect(describeResult(undefined)).toBeUndefined()
+    expect(describeResult([0])).toBe('You win!')
+    expect(describeResult([1])).toBe('The opponent wins.')
+    expect(describeResult([0, 1])).toBe('The game is a draw.')
   })
 })

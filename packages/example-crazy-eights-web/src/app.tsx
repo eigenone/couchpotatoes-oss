@@ -9,6 +9,13 @@ const BOT_DELAY_MS = 700
 
 const newSeed = () => `demo-${Date.now()}`
 
+/** Plain-language outcome for the status line and the live region; undefined while the game is still running. */
+export function describeResult(winners: readonly number[] | undefined): string | undefined {
+  if (!winners) return undefined
+  if (winners.length > 1) return 'The game is a draw.'
+  return winners.includes(HUMAN) ? 'You win!' : 'The opponent wins.'
+}
+
 export function App() {
   const [round, setRound] = useState(newSeed)
   return <Table key={round} seed={round} onRestart={() => setRound(newSeed())} />
@@ -27,6 +34,7 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
   const hand = view.hands[HUMAN]!
   const top = view.discard[view.discard.length - 1]!
   const winners = game.result?.winners
+  const outcome = describeResult(winners)
   const myTurn = !winners && seat === HUMAN
 
   // The bot moves after a short pause so you can see what it did.
@@ -45,6 +53,11 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
     }, BOT_DELAY_MS)
     return () => clearTimeout(timer)
   }, [seat, winners, game, bot, announce, rerender])
+
+  // Sighted players see the status line change; screen reader users hear it.
+  useEffect(() => {
+    if (outcome) announce(`Game over. ${outcome}`)
+  }, [outcome, announce])
 
   function human(ok: boolean, text: string, error?: string) {
     announce(ok ? text : (error ?? 'That move is not allowed'))
@@ -68,7 +81,7 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
       <h1>Crazy Eights</h1>
       <LiveRegion message={message} />
       <p>
-        {winners ? (winners.includes(HUMAN) ? 'You win!' : 'The opponent wins.') : myTurn ? 'Your turn.' : 'Opponent is thinking…'} Suit in play:{' '}
+        {outcome ?? (myTurn ? 'Your turn.' : 'Opponent is thinking…')} Suit in play:{' '}
         <strong>{view.activeSuit}</strong>. Opponent holds {view.handSizes[1]} cards.
       </p>
       <div className="felt">
