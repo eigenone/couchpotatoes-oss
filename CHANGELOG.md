@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - react: `Hand` options are now named with their visible face text first ("Q♥, Queen of hearts"), satisfying WCAG 2.5.3 Label in Name. Exports `cardFaceText`. (#29)
+- Engine: `playRandomGame()` now accepts games that define `playerView` (it was missing the view type parameter `createGame` has), and the returned game keeps its typed `view()`.
 
 ## [0.0.3] - 2026-12-18
 

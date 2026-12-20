@@ -88,4 +88,14 @@ describe('playRandomGame', () => {
     const { candidates: _omit, ...bare } = takeAway
     expect(() => playRandomGame(bare, { numPlayers: 2, seed: 1 })).toThrow(/candidates/)
   })
+
+  it('accepts games that define playerView and returns a game with views', () => {
+    const hidden = defineGame({
+      ...takeAway,
+      playerView: (state) => ({ stones: state.stones }),
+    })
+    const { game, outcome } = playRandomGame(hidden, { numPlayers: 2, seed: 4 })
+    expect(outcome).toBe('finished')
+    expect(game.view(0).state).toEqual({ stones: 0 })
+  })
 })

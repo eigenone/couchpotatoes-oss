@@ -6,8 +6,8 @@ export interface PlayoutOptions extends GameOptions {
   maxMoves?: number
 }
 
-export interface Playout<S, M extends Record<string, MoveFn<S>>> {
-  game: Game<S, M>
+export interface Playout<S, M extends Record<string, MoveFn<S>>, V = never> {
+  game: Game<S, M, V>
   /** `finished`: the game ended. `stuck`: no legal moves. `max-moves`: hit the limit. */
   outcome: 'finished' | 'stuck' | 'max-moves'
 }
@@ -17,10 +17,10 @@ export interface Playout<S, M extends Record<string, MoveFn<S>>> {
  * rules and checking that a game always terminates. The same seed gives the same playout,
  * and `game.log` can be passed to `replay()`. Requires the game to define `candidates`.
  */
-export function playRandomGame<S, M extends Record<string, MoveFn<S>>>(
-  def: GameDefinition<S, M>,
+export function playRandomGame<S, M extends Record<string, MoveFn<S>>, V = never>(
+  def: GameDefinition<S, M, V>,
   options: PlayoutOptions,
-): Playout<S, M> {
+): Playout<S, M, V> {
   const { maxMoves = 10_000, ...gameOptions } = options
   if (!Number.isInteger(maxMoves) || maxMoves < 0) {
     throw new RangeError(`maxMoves must be a non-negative integer, got ${maxMoves}`)
