@@ -27,6 +27,7 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
   const bot = useRef(createRandom(`${seed}:bot`)).current
   const [, rerender] = useState(0)
   const [calling, setCalling] = useState<number | undefined>()
+  const [dragging, setDragging] = useState<number | null>(null)
   const { announce, message } = useAnnouncer({ interval: 0 })
 
   const seat = game.currentPlayer
@@ -78,6 +79,12 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
     else play(index)
   }
 
+  /** Whether the card at `index` could be played now; an 8 is checked with any suit called. */
+  function legal(index: number) {
+    const card = hand[index]
+    return card !== undefined && game.validate('play', index, card.rank === 8 ? SUITS[0] : undefined).ok
+  }
+
   function simple(name: 'draw' | 'pass', text: string) {
     const result = game.move(name)
     human(result.ok, text, result.ok ? undefined : result.reason)
@@ -93,7 +100,7 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
       </p>
       <div className="felt">
         <Deck count={view.stockCount} onDraw={() => myTurn && simple('draw', 'You drew a card')} />
-        <Pile top={top} count={view.discard.length} dropTarget="pile" droppable={myTurn} />
+        <Pile top={top} count={view.discard.length} dropTarget="pile" droppable={myTurn && dragging !== null && legal(dragging)} />
       </div>
       <div className="actions">
         <button type="button" disabled={!myTurn} onClick={() => simple('pass', 'You passed')}>Pass</button>
@@ -105,6 +112,7 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
         width={560}
         onPlay={([index]) => choose(index!)}
         onDrop={({ indexes }) => choose(indexes[0]!)}
+        onDragChange={setDragging}
       />
       {calling !== undefined && myTurn && (
         <div className="actions" role="group" aria-label="Call a suit">

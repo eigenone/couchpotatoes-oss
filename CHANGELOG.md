@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - react: `Hand` accepts `onDrop` for pointer drag-to-play. Dropping a card on an element marked `data-drop-target` (new `Pile` prop `dropTarget`) reports the `PlayIntent` from `@couchpotatoes/ui-core`; Escape or pointer cancel returns the card, and keyboard play is unchanged.
 - example-crazy-eights-web: cards can be dragged onto the discard pile to play them. A drop takes the same path as keyboard play (an 8 opens the suit chooser, an illegal card returns with the spoken reason). (#31)
+- react: `Hand` accepts `onDragChange`, called with the dragged card's index when a drag starts and `null` when it ends, so tables can highlight only legal drop targets.
+- example-crazy-eights-web: the discard pile is highlighted only while you drag a card that can legally be played. (#31)
 
 ### Fixed
 

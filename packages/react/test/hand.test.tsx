@@ -174,6 +174,27 @@ describe('Hand drag to play', () => {
     expect(options()[1]!.getAttribute('aria-selected')).toBe('false')
   })
 
+  it('reports the dragged card through onDragChange and null when the drag ends', () => {
+    const onDragChange = vi.fn()
+    render(<Hand cards={cards} label="Your hand" width={400} onDrop={vi.fn()} onDragChange={onDragChange} />)
+    fireEvent.pointerDown(options()[2]!, { clientX: 10, clientY: 200, pointerType: 'mouse', button: 0 })
+    expect(onDragChange).not.toHaveBeenCalled()
+    fireEvent.pointerMove(window, { clientX: 60, clientY: 150 })
+    fireEvent.pointerMove(window, { clientX: 70, clientY: 140 })
+    expect(onDragChange.mock.calls).toEqual([[2]])
+    fireEvent.pointerUp(window, { clientX: 70, clientY: 140 })
+    expect(onDragChange.mock.calls).toEqual([[2], [null]])
+  })
+
+  it('reports null when a drag is cancelled with Escape', () => {
+    const onDragChange = vi.fn()
+    render(<Hand cards={cards} label="Your hand" width={400} onDrop={vi.fn()} onDragChange={onDragChange} />)
+    fireEvent.pointerDown(options()[0]!, { clientX: 10, clientY: 200, pointerType: 'mouse', button: 0 })
+    fireEvent.pointerMove(window, { clientX: 60, clientY: 150 })
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onDragChange.mock.calls).toEqual([[0], [null]])
+  })
+
   it('ignores presses on hidden cards', () => {
     render(<Hand cards={[undefined, cards[0]]} label="Opp" width={400} onDrop={vi.fn()} />)
     fireEvent.pointerDown(options()[0]!, { clientX: 1, clientY: 1, pointerType: 'mouse', button: 0 })

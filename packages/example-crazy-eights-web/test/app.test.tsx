@@ -77,6 +77,25 @@ describe('Crazy Eights browser demo', () => {
       expect(status()).toContain('Your turn.')
       expect(document.body.textContent).not.toContain('You played')
     })
+
+    it('highlights the pile only while a legal card is dragged', () => {
+      render(<App />)
+      const pile = () => document.querySelector('[data-drop-target="pile"]')!.getAttribute('data-droppable')
+      const hold = (card: HTMLElement) => {
+        fireEvent.pointerDown(card, { clientX: 10, clientY: 300, pointerType: 'mouse', button: 0 })
+        fireEvent.pointerMove(window, { clientX: 40, clientY: 250 })
+      }
+      const options = screen.getAllByRole('option')
+      expect(pile()).toBeNull()
+      // With the pinned deal the 3♣ (fourth card) matches the 10♣ on the pile.
+      hold(options[3]!)
+      expect(pile()).toBe('true')
+      fireEvent.keyDown(window, { key: 'Escape' })
+      expect(pile()).toBeNull()
+      const illegal = options.findIndex((o) => !/♣|\b8\b|\b10\b|clubs/i.test(o.getAttribute('aria-label') ?? o.textContent ?? ''))
+      hold(options[illegal]!)
+      expect(pile()).toBeNull()
+    })
   })
 
   it('starts a fresh deal from New game', () => {

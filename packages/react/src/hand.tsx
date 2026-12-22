@@ -46,6 +46,12 @@ export interface HandProps {
    * (see `Pile`'s `dropTarget`). Releasing anywhere else returns the card to the hand.
    */
   onDrop?: (intent: PlayIntent) => void
+  /**
+   * Called with the index of the card when a press turns into a drag, and with `null` when the
+   * drag ends (dropped, released elsewhere or cancelled). Use it to highlight only the drop
+   * targets the dragged card can legally go to. Requires `onDrop`.
+   */
+  onDragChange?: (index: number | null) => void
   /** Width of one card in pixels, used for layout. Default 72. */
   cardWidth?: number
   /** Container width in pixels. Measured from the element when omitted. */
@@ -72,6 +78,7 @@ export function Hand({
   onPlay,
   onCancel,
   onDrop,
+  onDragChange,
   cardWidth = 72,
   width,
   renderFace,
@@ -132,12 +139,17 @@ export function Hand({
   const dragging = drag.status !== 'idle'
   const onDropRef = useRef(onDrop)
   onDropRef.current = onDrop
+  const onDragChangeRef = useRef(onDragChange)
+  onDragChangeRef.current = onDragChange
 
   useEffect(() => {
     if (!dragging) return
     const update = (next: DragState) => {
+      const before = dragRef.current
       dragRef.current = next
       setDrag(next)
+      if (next.status === 'dragging' && before.status !== 'dragging') onDragChangeRef.current?.(next.index)
+      else if (next.status !== 'dragging' && before.status === 'dragging') onDragChangeRef.current?.(null)
     }
     const targets = (): DropTarget[] =>
       Array.from(document.querySelectorAll<HTMLElement>('[data-drop-target]')).map((el) => {
