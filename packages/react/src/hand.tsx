@@ -1,14 +1,22 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   applyIntent,
   createHand,
   focusCard,
   isSelected,
   keyToIntent,
+  cancelDrag,
+  idleDrag,
   layoutHand,
+  moveDrag,
+  pressCard,
+  releaseDrag,
   setCount,
   tabIndexFor,
+  type DragState,
+  type DropTarget,
   type HandLayoutMode,
+  type PlayIntent,
   type SelectionMode,
 } from '@couchpotatoes/ui-core'
 import { FLIP_DURATION_MS, flipKeyframes, type Placement } from './flip.js'
@@ -32,6 +40,12 @@ export interface HandProps {
   onPlay?: (indexes: readonly number[]) => void
   /** Called when Escape is pressed with nothing selected. */
   onCancel?: () => void
+  /**
+   * Called when a card is dragged and released over a drop target, with the same `PlayIntent`
+   * shape the keyboard produces. Drop targets are elements carrying `data-drop-target="<id>"`
+   * (see `Pile`'s `dropTarget`). Releasing anywhere else returns the card to the hand.
+   */
+  onDrop?: (intent: PlayIntent) => void
   /** Width of one card in pixels, used for layout. Default 72. */
   cardWidth?: number
   /** Container width in pixels. Measured from the element when omitted. */
@@ -57,6 +71,7 @@ export function Hand({
   direction = 'ltr',
   onPlay,
   onCancel,
+  onDrop,
   cardWidth = 72,
   width,
   renderFace,
@@ -109,6 +124,60 @@ export function Hand({
     })
   })
 
+  // Pointer drag: a press becomes a drag after a few pixels of travel; releasing over an element
+  // with data-drop-target yields a play intent. Clicks that end a drag are swallowed.
+  const [drag, setDrag] = useState<DragState>(idleDrag)
+  const dragRef = useRef<DragState>(idleDrag)
+  const dragged = useRef(false)
+  const dragging = drag.status !== 'idle'
+  const onDropRef = useRef(onDrop)
+  onDropRef.current = onDrop
+
+  useEffect(() => {
+    if (!dragging) return
+    const update = (next: DragState) => {
+      dragRef.current = next
+      setDrag(next)
+    }
+    const targets = (): DropTarget[] =>
+      Array.from(document.querySelectorAll<HTMLElement>('[data-drop-target]')).map((el) => {
+        const r = el.getBoundingClientRect()
+        return { id: el.dataset.dropTarget ?? '', x: r.left, y: r.top, width: r.width, height: r.height }
+      })
+    const move = (e: PointerEvent) => {
+      const next = moveDrag(dragRef.current, { x: e.clientX, y: e.clientY }, targets())
+      if (next.status === 'dragging') dragged.current = true
+      update(next)
+    }
+    const up = () => {
+      const result = releaseDrag(dragRef.current)
+      update(result.state)
+      if (result.intent) onDropRef.current?.(result.intent)
+    }
+    const cancel = () => update(cancelDrag())
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cancel()
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', cancel)
+    window.addEventListener('keydown', key)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', cancel)
+      window.removeEventListener('keydown', key)
+    }
+  }, [dragging])
+
+  function onPointerDown(index: number, e: React.PointerEvent) {
+    if (!onDrop || (e.pointerType === 'mouse' && e.button !== 0) || cards[index] === undefined) return
+    dragged.current = false
+    const next = pressCard(index, { x: e.clientX, y: e.clientY })
+    dragRef.current = next
+    setDrag(next)
+  }
+
   function act(next: typeof state, event: ReturnType<typeof applyIntent>['event']) {
     setRaw(next)
     if (event?.type === 'play') {
@@ -128,6 +197,10 @@ export function Hand({
   }
 
   function onClick(index: number) {
+    if (dragged.current) {
+      dragged.current = false
+      return
+    }
     const key = selectionMode === 'multi' ? ' ' : 'Enter'
     const result = applyIntent(focusCard(state, index), { type: 'activate', key })
     items.current[index]?.focus()
@@ -176,8 +249,16 @@ export function Hand({
               insetInlineStart: p?.x ?? 0,
               insetBlockStart: p?.y ?? 0,
               zIndex: p?.z ?? 0,
-              transform: p && p.rotation !== 0 ? `rotate(${p.rotation}deg)` : undefined,
+              transform:
+                drag.status === 'dragging' && drag.index === i
+                  ? `translate(${drag.point.x - drag.origin.x}px, ${drag.point.y - drag.origin.y}px)`
+                  : p && p.rotation !== 0
+                    ? `rotate(${p.rotation}deg)`
+                    : undefined,
+              ...(drag.status === 'dragging' && drag.index === i ? { zIndex: 1000, touchAction: 'none' } : {}),
             }}
+            data-dragging={drag.status === 'dragging' && drag.index === i ? 'true' : undefined}
+            onPointerDown={(e) => onPointerDown(i, e)}
             onKeyDown={onKeyDown}
             onClick={() => onClick(i)}
             onFocus={() => {

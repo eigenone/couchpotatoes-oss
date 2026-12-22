@@ -12,6 +12,8 @@ export interface PileProps {
   label?: string
   /** Marks the pile as currently accepting a play, for styling and for drop-target lookups. */
   droppable?: boolean
+  /** Makes the pile a drop target for `Hand`'s `onDrop`: the id comes back as `intent.target`. */
+  dropTarget?: string
   renderFace?: CardProps['renderFace']
   renderBack?: CardProps['renderBack']
   className?: string
@@ -24,7 +26,7 @@ export interface PileProps {
  * of top card can be announced through the announcer. `droppable` sets `data-droppable`, which
  * is the hook for highlighting a valid target during a play.
  */
-export function Pile({ top, count, label = 'Discard pile', droppable, renderFace, renderBack, className, style }: PileProps) {
+export function Pile({ top, count, label = 'Discard pile', droppable, dropTarget, renderFace, renderBack, className, style }: PileProps) {
   const size = Math.max(0, Math.floor(count ?? (top ? 1 : 0)))
   const empty = size === 0 || top === undefined
   const detail = empty ? 'empty' : `top card ${cardLabel(top)}, ${size} ${size === 1 ? 'card' : 'cards'}`
@@ -50,6 +52,7 @@ export function Pile({ top, count, label = 'Discard pile', droppable, renderFace
       className={className ? `cp-pile ${className}` : 'cp-pile'}
       data-empty={empty}
       data-droppable={droppable ? 'true' : undefined}
+      data-drop-target={dropTarget}
       style={style}
     >
       <span ref={topEl} className="cp-pile__top" aria-hidden="true">

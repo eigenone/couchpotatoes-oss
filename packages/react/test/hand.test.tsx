@@ -122,3 +122,62 @@ describe('Hand', () => {
     expect(options()[0]!.style.transform).toMatch(/rotate\(-/)
   })
 })
+
+describe('Hand drag to play', () => {
+  function setup(onDrop = vi.fn(), onPlay = vi.fn()) {
+    render(
+      <>
+        <div data-drop-target="pile" data-testid="pile" />
+        <Hand cards={cards} label="Your hand" width={400} onDrop={onDrop} onPlay={onPlay} />
+      </>,
+    )
+    vi.spyOn(screen.getByTestId('pile'), 'getBoundingClientRect').mockReturnValue({
+      left: 100, top: 0, width: 100, height: 100, right: 200, bottom: 100, x: 100, y: 0, toJSON: () => ({}),
+    })
+    return { onDrop, onPlay }
+  }
+  const drag = (to: { x: number; y: number }) => {
+    fireEvent.pointerDown(options()[1]!, { clientX: 10, clientY: 200, pointerType: 'mouse', button: 0 })
+    fireEvent.pointerMove(window, { clientX: to.x, clientY: to.y })
+    fireEvent.pointerUp(window, { clientX: to.x, clientY: to.y })
+  }
+
+  it('reports a play intent when a card is dropped on a target', () => {
+    const { onDrop, onPlay } = setup()
+    drag({ x: 150, y: 50 })
+    expect(onDrop).toHaveBeenCalledWith({ type: 'play', indexes: [1], target: 'pile' })
+    expect(onPlay).not.toHaveBeenCalled()
+  })
+
+  it('returns the card to the hand when released outside every target', () => {
+    const { onDrop } = setup()
+    drag({ x: 400, y: 400 })
+    expect(onDrop).not.toHaveBeenCalled()
+    expect(options()[1]!.getAttribute('data-dragging')).toBeNull()
+  })
+
+  it('moves the card with the pointer while dragging and cancels on Escape', () => {
+    const { onDrop } = setup()
+    fireEvent.pointerDown(options()[1]!, { clientX: 10, clientY: 200, pointerType: 'mouse', button: 0 })
+    fireEvent.pointerMove(window, { clientX: 60, clientY: 150 })
+    expect(options()[1]!.getAttribute('data-dragging')).toBe('true')
+    expect(options()[1]!.style.transform).toBe('translate(50px, -50px)')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.pointerUp(window, { clientX: 150, clientY: 50 })
+    expect(onDrop).not.toHaveBeenCalled()
+  })
+
+  it('does not treat the click that ends a drag as a selection', () => {
+    setup()
+    drag({ x: 400, y: 400 })
+    fireEvent.click(options()[1]!)
+    expect(options()[1]!.getAttribute('aria-selected')).toBe('false')
+  })
+
+  it('ignores presses on hidden cards', () => {
+    render(<Hand cards={[undefined, cards[0]]} label="Opp" width={400} onDrop={vi.fn()} />)
+    fireEvent.pointerDown(options()[0]!, { clientX: 1, clientY: 1, pointerType: 'mouse', button: 0 })
+    fireEvent.pointerMove(window, { clientX: 99, clientY: 99 })
+    expect(options()[0]!.getAttribute('data-dragging')).toBeNull()
+  })
+})

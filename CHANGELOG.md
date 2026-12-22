@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- react: `Hand` accepts `onDrop` for pointer drag-to-play. Dropping a card on an element marked `data-drop-target` (new `Pile` prop `dropTarget`) reports the `PlayIntent` from `@couchpotatoes/ui-core`; Escape or pointer cancel returns the card, and keyboard play is unchanged.
+
 ### Fixed
 
 - react: `Hand` options are now named with their visible face text first ("Q♥, Queen of hearts"), satisfying WCAG 2.5.3 Label in Name. Exports `cardFaceText`. (#29)
