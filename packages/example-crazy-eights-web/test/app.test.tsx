@@ -57,6 +57,17 @@ describe('Crazy Eights browser demo', () => {
       expect(document.body.textContent).toContain('You played the')
     })
 
+    it('opens the suit chooser for a dropped 8 and plays it once a suit is called', () => {
+      render(<App />)
+      // With the pinned deal the 8♣ is the last card in the hand.
+      drag(screen.getAllByRole('option')[6]!)
+      expect(screen.getAllByRole('option')).toHaveLength(7)
+      expect(document.body.textContent).not.toContain('You played')
+      fireEvent.click(screen.getByRole('button', { name: 'Call hearts' }))
+      expect(screen.getAllByRole('option')).toHaveLength(6)
+      expect(document.body.textContent).toContain('You played the')
+    })
+
     it('rejects an illegal card dropped on the pile and keeps it in the hand', () => {
       render(<App />)
       const options = screen.getAllByRole('option')
