@@ -1,4 +1,4 @@
-import { defineGame, invalid, standardDeck, type Card, type GameResult, type MoveCall, type Suit } from '@couchpotatoes/engine'
+import { deal, defineGame, invalid, standardDeck, type Card, type GameResult, type MoveCall, type Suit } from '@couchpotatoes/engine'
 
 export interface CrazyEightsState {
   /** Face-down draw pile. The top is the end of the array. */
@@ -52,9 +52,8 @@ export const crazyEights = defineGame({
   turn: { movesPerTurn: Infinity },
 
   setup: ({ numPlayers, random }): CrazyEightsState => {
-    const stock = random.shuffle(standardDeck())
     const handSize = numPlayers === 2 ? 7 : 5
-    const hands = Array.from({ length: numPlayers }, () => stock.splice(stock.length - handSize, handSize))
+    const { hands, rest: stock } = deal(random.shuffle(standardDeck()), numPlayers, handSize)
     const starter = stock.pop()!
     return { stock, discard: [starter], hands, activeSuit: starter.suit }
   },

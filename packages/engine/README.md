@@ -65,6 +65,9 @@ random.int(1, 20)              // d20, no modulo bias
 random.shuffle([1, 2, 3, 4])   // new array, Fisher-Yates; input untouched
 random.pick(['rock', 'paper', 'scissors'])
 
+// Deal from the top (end) of a deck (import { deal, standardDeck }); throws if the deck is too small:
+const { hands, rest } = deal(random.shuffle(standardDeck()), 4, 5)
+
 // Save and restore mid-game (for example in a snapshot):
 const saved = random.getState()
 const resumed = createRandom('game-night', saved) // continues the same sequence

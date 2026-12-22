@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - example-crazy-eights-web: cards can be dragged onto the discard pile to play them. A drop takes the same path as keyboard play (an 8 opens the suit chooser, an illegal card returns with the spoken reason). (#31)
 - react: `Hand` accepts `onDragChange`, called with the dragged card's index when a drag starts and `null` when it ends, so tables can highlight only legal drop targets.
 - example-crazy-eights-web: the discard pile is highlighted only while you drag a card that can legally be played. (#31)
+- Engine: `deal(deck, numHands, handSize)` deals hands from the top (end) of a deck and returns `{ hands, rest }`, throwing instead of dealing short hands. Crazy Eights uses it for setup.
 
 ### Fixed
 
