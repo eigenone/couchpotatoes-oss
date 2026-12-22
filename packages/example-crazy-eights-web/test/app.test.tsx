@@ -37,6 +37,37 @@ describe('Crazy Eights browser demo', () => {
     expect(document.body.textContent).toMatch(/Opponent (played|drew|passed)/)
   })
 
+  describe('drag to play', () => {
+    function drag(card: HTMLElement) {
+      const pile = document.querySelector<HTMLElement>('[data-drop-target="pile"]')!
+      vi.spyOn(pile, 'getBoundingClientRect').mockReturnValue({
+        left: 100, top: 0, width: 100, height: 100, right: 200, bottom: 100, x: 100, y: 0, toJSON: () => ({}),
+      })
+      fireEvent.pointerDown(card, { clientX: 10, clientY: 300, pointerType: 'mouse', button: 0 })
+      fireEvent.pointerMove(window, { clientX: 150, clientY: 50 })
+      fireEvent.pointerUp(window, { clientX: 150, clientY: 50 })
+    }
+
+    it('plays a legal card dropped on the pile', () => {
+      render(<App />)
+      // With the pinned deal the 3♣ (fourth card) matches the 10♣ on the pile.
+      drag(screen.getAllByRole('option')[3]!)
+      expect(screen.getAllByRole('option')).toHaveLength(6)
+      expect(status()).toContain('Opponent is thinking')
+      expect(document.body.textContent).toContain('You played the')
+    })
+
+    it('rejects an illegal card dropped on the pile and keeps it in the hand', () => {
+      render(<App />)
+      const options = screen.getAllByRole('option')
+      const illegal = options.findIndex((o) => !/♣|\b8\b|\b10\b|clubs/i.test(o.getAttribute('aria-label') ?? o.textContent ?? ''))
+      drag(options[illegal]!)
+      expect(screen.getAllByRole('option')).toHaveLength(7)
+      expect(status()).toContain('Your turn.')
+      expect(document.body.textContent).not.toContain('You played')
+    })
+  })
+
   it('starts a fresh deal from New game', () => {
     render(<App />)
     vi.setSystemTime(5)

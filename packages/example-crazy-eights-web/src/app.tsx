@@ -71,6 +71,13 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
     human(result.ok, `You played the ${cardLabel(card)}`, result.ok ? undefined : result.reason)
   }
 
+  /** Keyboard play and drag-to-play share this path, so an 8 always asks for a suit. */
+  function choose(index: number) {
+    if (!myTurn) return
+    if (hand[index]!.rank === 8) setCalling(index)
+    else play(index)
+  }
+
   function simple(name: 'draw' | 'pass', text: string) {
     const result = game.move(name)
     human(result.ok, text, result.ok ? undefined : result.reason)
@@ -86,7 +93,7 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
       </p>
       <div className="felt">
         <Deck count={view.stockCount} onDraw={() => myTurn && simple('draw', 'You drew a card')} />
-        <Pile top={top} count={view.discard.length} />
+        <Pile top={top} count={view.discard.length} dropTarget="pile" droppable={myTurn} />
       </div>
       <div className="actions">
         <button type="button" disabled={!myTurn} onClick={() => simple('pass', 'You passed')}>Pass</button>
@@ -96,7 +103,8 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
         label="Your hand"
         cards={hand}
         width={560}
-        onPlay={([index]) => myTurn && (hand[index!]!.rank === 8 ? setCalling(index) : play(index!))}
+        onPlay={([index]) => choose(index!)}
+        onDrop={({ indexes }) => choose(indexes[0]!)}
       />
       {calling !== undefined && myTurn && (
         <div className="actions" role="group" aria-label="Call a suit">
