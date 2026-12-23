@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - react: `Hand` accepts `onDragChange`, called with the dragged card's index when a drag starts and `null` when it ends, so tables can highlight only legal drop targets.
 - example-crazy-eights-web: the discard pile is highlighted only while you drag a card that can legally be played. (#31)
 - Engine: `deal(deck, numHands, handSize)` deals hands from the top (end) of a deck and returns `{ hands, rest }`, throwing instead of dealing short hands. Crazy Eights uses it for setup.
+- Engine: `sortCards(cards, options?)` returns a sorted copy of a hand for display (suit then rank by default; `by`, `suitOrder`, `rankOrder` and an exported `ACE_HIGH` order are options). (#33)
 
 ### Fixed
 

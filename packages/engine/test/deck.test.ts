@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createRandom, deal, standardDeck } from '../src/index.js'
+import { ACE_HIGH, createRandom, deal, sortCards, standardDeck, type Card } from '../src/index.js'
 
 describe('standardDeck', () => {
   it('has 52 distinct cards, 13 ranks in each of the 4 suits', () => {
@@ -52,5 +52,35 @@ describe('deal', () => {
     expect(() => deal([1, 2, 3], 2, 2)).toThrow(RangeError)
     expect(() => deal([1, 2, 3], 1.5, 1)).toThrow(RangeError)
     expect(() => deal([1, 2, 3], 1, -1)).toThrow(RangeError)
+  })
+})
+
+describe('sortCards', () => {
+  const c = (suit: Card['suit'], rank: Card['rank']): Card => ({ suit, rank })
+
+  it('sorts by suit, then rank, with ace low by default', () => {
+    const out = sortCards([c('spades', 2), c('clubs', 13), c('clubs', 1), c('hearts', 5)])
+    expect(out).toEqual([c('clubs', 1), c('clubs', 13), c('hearts', 5), c('spades', 2)])
+  })
+
+  it('can sort by rank first, with the ace high and a custom suit order', () => {
+    const out = sortCards([c('clubs', 1), c('spades', 13), c('hearts', 13), c('clubs', 2)], {
+      by: 'rank',
+      rankOrder: ACE_HIGH,
+      suitOrder: ['spades', 'hearts', 'diamonds', 'clubs'],
+    })
+    expect(out).toEqual([c('clubs', 2), c('spades', 13), c('hearts', 13), c('clubs', 1)])
+  })
+
+  it('does not modify the input, and keeps all 52 cards of a shuffled deck', () => {
+    const shuffled = createRandom('sort').shuffle(standardDeck())
+    const copy = shuffled.slice()
+    expect(sortCards(shuffled)).toEqual(standardDeck())
+    expect(shuffled).toEqual(copy)
+  })
+
+  it('throws when a custom order is missing a suit or rank', () => {
+    expect(() => sortCards([c('clubs', 1)], { suitOrder: ['hearts'] })).toThrow(RangeError)
+    expect(() => sortCards([c('clubs', 1)], { rankOrder: [2, 3] })).toThrow(RangeError)
   })
 })

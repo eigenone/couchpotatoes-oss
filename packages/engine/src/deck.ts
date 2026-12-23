@@ -7,6 +7,7 @@ export interface Card {
   rank: Rank
 }
 
+const ACE_LOW: readonly Rank[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 const SUITS: readonly Suit[] = ['clubs', 'diamonds', 'hearts', 'spades']
 
 /** A fresh, ordered 52-card deck. Shuffle it with `random.shuffle()`. */
@@ -29,4 +30,36 @@ export function deal<T>(deck: readonly T[], numHands: number, handSize: number):
   const rest = deck.slice()
   const hands = Array.from({ length: numHands }, () => rest.splice(rest.length - handSize, handSize))
   return { hands, rest }
+}
+
+export interface SortCardsOptions {
+  /** Suit order, lowest first. Default: clubs, diamonds, hearts, spades. */
+  suitOrder?: readonly Suit[]
+  /** Rank order, lowest first. Default: ace low (1 to 13). Pass `ACE_HIGH` for ace-high games. */
+  rankOrder?: readonly Rank[]
+  /** Sort by suit first, then rank (the default), or by rank first, then suit. */
+  by?: 'suit' | 'rank'
+}
+
+/** Rank order with the ace above the king, for `sortCards(cards, { rankOrder: ACE_HIGH })`. */
+export const ACE_HIGH: readonly Rank[] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1]
+
+/**
+ * Return a new array of cards sorted for display, e.g. a player's hand. The input is not modified
+ * and the sort is stable. Suits or ranks missing from a custom order throw a `RangeError`.
+ */
+export function sortCards(cards: readonly Card[], options: SortCardsOptions = {}): Card[] {
+  const suitOrder = options.suitOrder ?? SUITS
+  const rankOrder = options.rankOrder ?? ACE_LOW
+  const key = (card: Card): [number, number] => {
+    const s = suitOrder.indexOf(card.suit)
+    const r = rankOrder.indexOf(card.rank)
+    if (s < 0) throw new RangeError(`sortCards() suitOrder is missing "${card.suit}"`)
+    if (r < 0) throw new RangeError(`sortCards() rankOrder is missing rank ${card.rank}`)
+    return options.by === 'rank' ? [r, s] : [s, r]
+  }
+  return cards
+    .map((card) => ({ card, k: key(card) }))
+    .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1])
+    .map((x) => x.card)
 }
