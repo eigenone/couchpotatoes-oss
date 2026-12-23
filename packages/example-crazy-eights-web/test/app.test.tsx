@@ -98,6 +98,28 @@ describe('Crazy Eights browser demo', () => {
     })
   })
 
+  it('sorts the hand for display by suit then rank, and plays the card you chose', () => {
+    render(<App />)
+    const labels = () => screen.getAllByRole('option').map((o) => o.getAttribute('aria-label') ?? o.textContent ?? '')
+    const before = labels()
+    const sort = screen.getByRole('button', { name: 'Sort hand' })
+    expect(sort.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(sort)
+    expect(sort.getAttribute('aria-pressed')).toBe('true')
+    const after = labels()
+    expect([...after].sort()).toEqual([...before].sort())
+    // Clubs come first, ace low, so the pinned deal's 3♣ and 8♣ lead the sorted hand.
+    expect(after[0]).toMatch(/3.*clubs/i)
+    expect(after[1]).toMatch(/8.*clubs/i)
+    // Playing the first sorted card plays the 3♣, not whatever sat first in deal order.
+    const key = (name: string) => fireEvent.keyDown(document.activeElement!, { key: name })
+    screen.getAllByRole('option')[0]!.focus()
+    key('Home')
+    key('Enter')
+    key('Enter')
+    expect(document.body.textContent).toMatch(/You played the 3 of clubs/i)
+  })
+
   it('starts a fresh deal from New game', () => {
     render(<App />)
     vi.setSystemTime(5)

@@ -1,4 +1,4 @@
-import { createGame, createRandom, type Suit } from '@couchpotatoes/engine'
+import { createGame, createRandom, sortCards, type Suit } from '@couchpotatoes/engine'
 import { crazyEights, type CrazyEightsView } from '@couchpotatoes/example-crazy-eights'
 import { Deck, Hand, LiveRegion, Pile, cardLabel, useAnnouncer } from '@couchpotatoes/react'
 import { useEffect, useRef, useState } from 'react'
@@ -28,11 +28,14 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
   const [, rerender] = useState(0)
   const [calling, setCalling] = useState<number | undefined>()
   const [dragging, setDragging] = useState<number | null>(null)
+  const [sorted, setSorted] = useState(false)
   const { announce, message } = useAnnouncer({ interval: 0 })
 
   const seat = game.currentPlayer
   const view = game.view(HUMAN).state as CrazyEightsView
   const hand = view.hands[HUMAN]!
+  // Display order: indexes into `hand`. Sorting only changes what you see; moves still use engine indexes.
+  const order = sorted ? sortCards(hand).map((card) => hand.indexOf(card)) : hand.map((_, i) => i)
   const top = view.discard[view.discard.length - 1]!
   const winners = game.result?.winners
   const outcome = describeResult(winners)
@@ -104,15 +107,16 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
       </div>
       <div className="actions">
         <button type="button" disabled={!myTurn} onClick={() => simple('pass', 'You passed')}>Pass</button>
+        <button type="button" aria-pressed={sorted} onClick={() => setSorted((s) => !s)}>Sort hand</button>
         <button type="button" onClick={onRestart}>New game</button>
       </div>
       <Hand
         label="Your hand"
-        cards={hand}
+        cards={order.map((i) => hand[i]!)}
         width={560}
-        onPlay={([index]) => choose(index!)}
-        onDrop={({ indexes }) => choose(indexes[0]!)}
-        onDragChange={setDragging}
+        onPlay={([index]) => choose(order[index!]!)}
+        onDrop={({ indexes }) => choose(order[indexes[0]!]!)}
+        onDragChange={(index) => setDragging(index === null ? null : order[index]!)}
       />
       {calling !== undefined && myTurn && (
         <div className="actions" role="group" aria-label="Call a suit">
