@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACE_HIGH, createRandom, deal, sortCards, standardDeck, type Card } from '../src/index.js'
+import { ACE_HIGH, createRandom, deal, draw, sortCards, standardDeck, type Card } from '../src/index.js'
 
 describe('standardDeck', () => {
   it('has 52 distinct cards, 13 ranks in each of the 4 suits', () => {
@@ -52,6 +52,39 @@ describe('deal', () => {
     expect(() => deal([1, 2, 3], 2, 2)).toThrow(RangeError)
     expect(() => deal([1, 2, 3], 1.5, 1)).toThrow(RangeError)
     expect(() => deal([1, 2, 3], 1, -1)).toThrow(RangeError)
+  })
+})
+
+describe('draw', () => {
+  it('draws from the end of the deck, topmost card first', () => {
+    const { drawn, rest } = draw([1, 2, 3, 4, 5], 2)
+    expect(drawn).toEqual([5, 4])
+    expect(rest).toEqual([1, 2, 3])
+  })
+
+  it('does not modify the input deck', () => {
+    const deck = standardDeck()
+    const copy = deck.slice()
+    draw(deck, 3)
+    expect(deck).toEqual(copy)
+  })
+
+  it('draws nothing for a count of 0 and can empty the deck', () => {
+    expect(draw([1, 2], 0)).toEqual({ drawn: [], rest: [1, 2] })
+    expect(draw([1, 2], 2)).toEqual({ drawn: [2, 1], rest: [] })
+  })
+
+  it('matches repeated pop()', () => {
+    const deck = createRandom('draw').shuffle(standardDeck())
+    const popped = deck.slice()
+    const expected = [popped.pop()!, popped.pop()!, popped.pop()!]
+    expect(draw(deck, 3)).toEqual({ drawn: expected, rest: popped })
+  })
+
+  it('throws for too few cards or a bad count', () => {
+    expect(() => draw([1, 2], 3)).toThrow(RangeError)
+    expect(() => draw([1, 2], -1)).toThrow(RangeError)
+    expect(() => draw([1, 2], 1.5)).toThrow(RangeError)
   })
 })
 

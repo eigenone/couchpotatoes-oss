@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - example-crazy-eights-web: the discard pile is highlighted only while you drag a card that can legally be played. (#31)
 - Engine: `deal(deck, numHands, handSize)` deals hands from the top (end) of a deck and returns `{ hands, rest }`, throwing instead of dealing short hands. Crazy Eights uses it for setup.
 - Engine: `sortCards(cards, options?)` returns a sorted copy of a hand for display (suit then rank by default; `by`, `suitOrder`, `rankOrder` and an exported `ACE_HIGH` order are options). (#33)
+- Engine: `draw(deck, count)` takes cards from the top (end) of a deck and returns `{ drawn, rest }`, throwing instead of drawing short. (#34)
 - example-crazy-eights-web: a "Sort hand" toggle orders your hand by suit then rank with `sortCards()`; it changes only the display, so plays still reach the engine by their real index.
 
 ### Fixed

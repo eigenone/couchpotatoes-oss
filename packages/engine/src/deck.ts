@@ -32,6 +32,18 @@ export function deal<T>(deck: readonly T[], numHands: number, handSize: number):
   return { hands, rest }
 }
 
+/**
+ * Draw `count` cards from the top of `deck`, where the top is the END of the array. `drawn` lists
+ * the cards in the order `Array.prototype.pop()` would give them (topmost first). The input is not
+ * modified. Throws a `RangeError` for a bad `count` or a deck with too few cards.
+ */
+export function draw<T>(deck: readonly T[], count: number): { drawn: T[]; rest: T[] } {
+  if (!Number.isInteger(count) || count < 0) throw new RangeError(`draw() count must be a non-negative integer, got ${count}`)
+  if (count > deck.length) throw new RangeError(`draw() needs ${count} cards, but the deck has ${deck.length}`)
+  const rest = deck.slice(0, deck.length - count)
+  return { drawn: deck.slice(deck.length - count).reverse(), rest }
+}
+
 export interface SortCardsOptions {
   /** Suit order, lowest first. Default: clubs, diamonds, hearts, spades. */
   suitOrder?: readonly Suit[]
