@@ -236,7 +236,7 @@
     /* Accessibility */
     .skip { position: absolute; left: 16px; top: -48px; z-index: 20; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; }
     .skip:focus { top: 12px; }
-    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+    a:focus-visible, button:focus-visible, summary:focus-visible, pre[tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
     .table:focus-visible { outline-offset: 6px; border-radius: 28px; }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
