@@ -334,16 +334,16 @@
           <p class="section-lede" style="margin-bottom:0">Define how your game works, and CouchPotatoes handles turn order, legal moves, seeded shuffles and showing each player only what they should see. Swap in our components or bring your own UI.</p>
           <p class="note">Real engine API, still pre-1.0, so shapes may change. Come help decide.</p>
         </div>
-<pre class="code" tabindex="0" role="region" aria-label="Example game definition (scrollable code)"><code><span class="k">import</span> { defineGame, standardDeck } <span class="k">from</span> <span class="s">'@couchpotatoes/engine'</span>
+<pre class="code" tabindex="0" role="region" aria-label="Example game definition (scrollable code)"><code><span class="k">import</span> { defineGame, standardDeck, deal } <span class="k">from</span> <span class="s">'@couchpotatoes/engine'</span>
 
 <span class="k">export default</span> <span class="f">defineGame</span>({
   name: <span class="s">'High Card'</span>,
   players: { min: <span class="s">2</span>, max: <span class="s">6</span> },
 
-  <span class="f">setup</span>: ({ numPlayers, random }) =&gt; ({
-    deck: random.<span class="f">shuffle</span>(<span class="f">standardDeck</span>()),
-    hands: Array.<span class="f">from</span>({ length: numPlayers }, () =&gt; []),
-  }),
+  <span class="f">setup</span>: ({ numPlayers, random }) =&gt; {
+    <span class="k">const</span> { hands, rest } = <span class="f">deal</span>(random.<span class="f">shuffle</span>(<span class="f">standardDeck</span>()), numPlayers, <span class="s">5</span>)
+    <span class="k">return</span> { deck: rest, hands }
+  },
 
   moves: {
     <span class="f">draw</span>: ({ state, player }) =&gt; {
@@ -391,7 +391,7 @@
         <h2>Early days. Great time to join.</h2>
         <p class="section-lede">The engine core is built and tested: state, turns and phases, move validation, seeded randomness and per-player hidden information. Now we're building the pieces you see on screen, and contributors joining today get to shape them.</p>
         <ul class="roadmap">
-          <li><span class="pill now">Now</span>Polishing the first UX components: accessible React cards, hands, decks and piles are in, with keyboard play, announcements and animations</li>
+          <li><span class="pill now">Now</span>Polishing the first UX components: accessible React cards, hands, decks and piles are in, with keyboard play, drag-to-play, announcements and animations</li>
           <li><span class="pill next">Next</span>Host the browser Crazy Eights demo online (you can already run it locally from the repo)</li>
           <li><span class="pill next">Next</span>Starter templates for your own card game, and the first npm release</li>
           <li><span class="pill">Later</span>Online multiplayer, lobbies and matchmaking</li>
