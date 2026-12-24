@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACE_HIGH, createRandom, deal, draw, sortCards, standardDeck, type Card } from '../src/index.js'
+import { ACE_HIGH, createRandom, deal, draw, recycle, sortCards, standardDeck, type Card } from '../src/index.js'
 
 describe('standardDeck', () => {
   it('has 52 distinct cards, 13 ranks in each of the 4 suits', () => {
@@ -115,5 +115,45 @@ describe('sortCards', () => {
   it('throws when a custom order is missing a suit or rank', () => {
     expect(() => sortCards([c('clubs', 1)], { suitOrder: ['hearts'] })).toThrow(RangeError)
     expect(() => sortCards([c('clubs', 1)], { rankOrder: [2, 3] })).toThrow(RangeError)
+  })
+})
+
+describe('recycle', () => {
+  it('keeps the top card and shuffles the rest into the stock', () => {
+    const discard = [1, 2, 3, 4, 5]
+    const result = recycle(discard, createRandom('recycle'))
+    expect(result.discard).toEqual([5])
+    expect([...result.stock].sort()).toEqual([1, 2, 3, 4])
+  })
+
+  it('is deterministic for a seed and matches random.shuffle', () => {
+    const discard = standardDeck()
+    const a = recycle(discard, createRandom('s'))
+    const b = recycle(discard, createRandom('s'))
+    expect(a).toEqual(b)
+    expect(a.stock).toEqual(createRandom('s').shuffle(discard.slice(0, 51)))
+  })
+
+  it('does not modify the input', () => {
+    const discard = [1, 2, 3]
+    recycle(discard, createRandom('x'))
+    expect(discard).toEqual([1, 2, 3])
+  })
+
+  it('supports keeping more than one card', () => {
+    const result = recycle([1, 2, 3, 4, 5], createRandom('k'), 2)
+    expect(result.discard).toEqual([4, 5])
+    expect([...result.stock].sort()).toEqual([1, 2, 3])
+  })
+
+  it('returns an empty stock when there is nothing under the kept cards', () => {
+    expect(recycle([1], createRandom('e'))).toEqual({ stock: [], discard: [1] })
+    expect(recycle([], createRandom('e'))).toEqual({ stock: [], discard: [] })
+    expect(recycle([1, 2], createRandom('e'), 5)).toEqual({ stock: [], discard: [1, 2] })
+  })
+
+  it('throws for a bad keep', () => {
+    expect(() => recycle([1, 2], createRandom('b'), -1)).toThrow(RangeError)
+    expect(() => recycle([1, 2], createRandom('b'), 1.5)).toThrow(RangeError)
   })
 })

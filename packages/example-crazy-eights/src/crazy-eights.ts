@@ -1,4 +1,4 @@
-import { deal, defineGame, invalid, standardDeck, type Card, type GameResult, type MoveCall, type Suit } from '@couchpotatoes/engine'
+import { deal, defineGame, invalid, recycle, standardDeck, type Card, type GameResult, type MoveCall, type Suit } from '@couchpotatoes/engine'
 
 export interface CrazyEightsState {
   /** Face-down draw pile. The top is the end of the array. */
@@ -86,7 +86,9 @@ export const crazyEights = defineGame({
       if (state.stock.length === 0) {
         if (state.discard.length <= 1) return invalid('There are no cards left to draw')
         // Recycle everything under the top card into a freshly shuffled stock.
-        state.stock = random.shuffle(state.discard.splice(0, state.discard.length - 1))
+        const recycled = recycle(state.discard, random)
+        state.stock = recycled.stock
+        state.discard = recycled.discard
       }
       const hand = state.hands[player]!
       hand.push(state.stock.pop()!)

@@ -1,3 +1,5 @@
+import type { Random } from './random.js'
+
 export type Suit = 'clubs' | 'diamonds' | 'hearts' | 'spades'
 /** 1 = Ace, 11 = Jack, 12 = Queen, 13 = King. */
 export type Rank = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
@@ -42,6 +44,18 @@ export function draw<T>(deck: readonly T[], count: number): { drawn: T[]; rest: 
   if (count > deck.length) throw new RangeError(`draw() needs ${count} cards, but the deck has ${deck.length}`)
   const rest = deck.slice(0, deck.length - count)
   return { drawn: deck.slice(deck.length - count).reverse(), rest }
+}
+
+/**
+ * Recycle a discard pile into a new stock when the draw pile runs out. The top `keep` cards of
+ * `discard` (the END of the array, default 1) stay as the new discard pile; everything under them
+ * is shuffled with `random` into the new stock. Inputs are not modified. Throws a `RangeError` for
+ * a bad `keep`. With `keep` or fewer cards there is nothing to recycle and `stock` is empty.
+ */
+export function recycle<T>(discard: readonly T[], random: Random, keep = 1): { stock: T[]; discard: T[] } {
+  if (!Number.isInteger(keep) || keep < 0) throw new RangeError(`recycle() keep must be a non-negative integer, got ${keep}`)
+  const split = Math.max(0, discard.length - keep)
+  return { stock: random.shuffle(discard.slice(0, split)), discard: discard.slice(split) }
 }
 
 export interface SortCardsOptions {
