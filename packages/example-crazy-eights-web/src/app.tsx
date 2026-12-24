@@ -16,6 +16,12 @@ export function describeResult(winners: readonly number[] | undefined): string |
   return winners.includes(HUMAN) ? 'You win!' : 'The opponent wins.'
 }
 
+/** What a draw sounds like; drawing from an empty stock first shuffles the discard pile into a new one. */
+export function describeDraw(who: 'You' | 'Opponent', stockBefore: number): string {
+  const drew = `${who} drew a card`
+  return stockBefore === 0 ? `${drew}. The discard pile was shuffled into a new draw pile.` : drew
+}
+
 export function App() {
   const [round, setRound] = useState(newSeed)
   return <Table key={round} seed={round} onRestart={() => setRound(newSeed())} />
@@ -47,11 +53,12 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
     const timer = setTimeout(() => {
       const call = bot.pick(game.legalMoves())
       const before = game.state.hands[seat]!.slice()
+      const stockBefore = game.state.stock.length
       const result = game.move(call.move as 'play', ...(call.args as [number, Suit?]))
       if (result.ok) {
         const [index] = call.args as [number?]
-        const what = call.move === 'play' ? `played the ${cardLabel(before[index!]!)}` : call.move === 'draw' ? 'drew a card' : 'passed'
-        announce(`Opponent ${what}`)
+        if (call.move === 'draw') announce(describeDraw('Opponent', stockBefore))
+        else announce(call.move === 'play' ? `Opponent played the ${cardLabel(before[index!]!)}` : 'Opponent passed')
       }
       rerender((n) => n + 1)
     }, BOT_DELAY_MS)
@@ -102,7 +109,7 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
         <strong>{view.activeSuit}</strong>. Opponent holds {view.handSizes[1]} cards.
       </p>
       <div className="felt">
-        <Deck count={view.stockCount} onDraw={() => myTurn && simple('draw', 'You drew a card')} />
+        <Deck count={view.stockCount} onDraw={() => myTurn && simple('draw', describeDraw('You', view.stockCount))} />
         <Pile top={top} count={view.discard.length} dropTarget="pile" droppable={myTurn && dragging !== null && legal(dragging)} />
       </div>
       <div className="actions">

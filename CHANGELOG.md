@@ -15,6 +15,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Engine: `draw(deck, count)` takes cards from the top (end) of a deck and returns `{ drawn, rest }`, throwing instead of drawing short. (#34)
 - Engine: `recycle(discard, random, keep = 1)` shuffles a discard pile into a new stock, keeping the top `keep` cards as the discard pile. Crazy Eights uses it when the stock runs out. (#35)
 - example-crazy-eights-web: a "Sort hand" toggle orders your hand by suit then rank with `sortCards()`; it changes only the display, so plays still reach the engine by their real index.
+- example-crazy-eights-web: when a draw finds the stock empty, the live region now says the discard pile was shuffled into a new draw pile, for your draws and the opponent's.
 
 ### Fixed
 

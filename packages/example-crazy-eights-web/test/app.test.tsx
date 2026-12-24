@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { App, describeResult } from '../src/app.js'
+import { App, describeDraw, describeResult } from '../src/app.js'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -133,5 +133,12 @@ describe('Crazy Eights browser demo', () => {
     expect(describeResult([0])).toBe('You win!')
     expect(describeResult([1])).toBe('The opponent wins.')
     expect(describeResult([0, 1])).toBe('The game is a draw.')
+  })
+
+  it('mentions the reshuffle when a draw empties the discard pile into a new stock', () => {
+    expect(describeDraw('You', 12)).toBe('You drew a card')
+    expect(describeDraw('Opponent', 3)).toBe('Opponent drew a card')
+    expect(describeDraw('You', 0)).toBe('You drew a card. The discard pile was shuffled into a new draw pile.')
+    expect(describeDraw('Opponent', 0)).toBe('Opponent drew a card. The discard pile was shuffled into a new draw pile.')
   })
 })
