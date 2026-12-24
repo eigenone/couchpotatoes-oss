@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACE_HIGH, createRandom, deal, draw, recycle, sortCards, standardDeck, type Card } from '../src/index.js'
+import { ACE_HIGH, cardName, createRandom, deal, draw, recycle, sortCards, standardDeck, type Card } from '../src/index.js'
 
 describe('standardDeck', () => {
   it('has 52 distinct cards, 13 ranks in each of the 4 suits', () => {
@@ -155,5 +155,25 @@ describe('recycle', () => {
   it('throws for a bad keep', () => {
     expect(() => recycle([1, 2], createRandom('b'), -1)).toThrow(RangeError)
     expect(() => recycle([1, 2], createRandom('b'), 1.5)).toThrow(RangeError)
+  })
+})
+
+describe('cardName', () => {
+  it('spells out aces and face cards and uses digits for the rest', () => {
+    expect(cardName({ suit: 'hearts', rank: 12 })).toBe('Queen of hearts')
+    expect(cardName({ suit: 'spades', rank: 1 })).toBe('Ace of spades')
+    expect(cardName({ suit: 'clubs', rank: 11 })).toBe('Jack of clubs')
+    expect(cardName({ suit: 'diamonds', rank: 13 })).toBe('King of diamonds')
+    expect(cardName({ suit: 'clubs', rank: 7 })).toBe('7 of clubs')
+    expect(cardName({ suit: 'clubs', rank: 10 })).toBe('10 of clubs')
+  })
+
+  it('names every card of a standard deck uniquely', () => {
+    expect(new Set(standardDeck().map(cardName)).size).toBe(52)
+  })
+
+  it('rejects a rank outside 1-13', () => {
+    expect(() => cardName({ suit: 'clubs', rank: 14 as never })).toThrow(RangeError)
+    expect(() => cardName({ suit: 'clubs', rank: 0 as never })).toThrow(RangeError)
   })
 })

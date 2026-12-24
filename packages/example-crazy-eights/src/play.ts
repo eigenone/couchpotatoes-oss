@@ -2,13 +2,11 @@
  * Watch bots play a full game: `npm run build && npm run play -w @couchpotatoes/example-crazy-eights -- [seed] [players]`
  * The same seed always produces the same game.
  */
-import { createGame, playRandomGame, type Card, type Suit } from '@couchpotatoes/engine'
+import { cardName as name, createGame, playRandomGame, type Suit } from '@couchpotatoes/engine'
 import { crazyEights } from './crazy-eights.js'
 
 const seed = process.argv[2] ?? 'couch'
 const numPlayers = Number(process.argv[3] ?? 2)
-
-const name = (c: Card) => `${({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' } as Record<number, string>)[c.rank] ?? c.rank} of ${c.suit}`
 
 const options = { numPlayers, seed }
 const { game, outcome } = playRandomGame(crazyEights, options)

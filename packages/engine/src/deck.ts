@@ -17,6 +17,17 @@ export function standardDeck(): Card[] {
   return SUITS.flatMap((suit) => Array.from({ length: 13 }, (_, i) => ({ suit, rank: (i + 1) as Rank })))
 }
 
+const RANK_NAMES: Readonly<Partial<Record<Rank, string>>> = { 1: 'Ace', 11: 'Jack', 12: 'Queen', 13: 'King' }
+
+/**
+ * Plain-English name of a card for logs, messages and screen readers, e.g. "Queen of hearts" or
+ * "7 of clubs". Throws a `RangeError` for a rank outside 1-13.
+ */
+export function cardName(card: Card): string {
+  if (!Number.isInteger(card.rank) || card.rank < 1 || card.rank > 13) throw new RangeError(`cardName() rank must be 1-13, got ${card.rank}`)
+  return `${RANK_NAMES[card.rank] ?? card.rank} of ${card.suit}`
+}
+
 /**
  * Deal `handSize` cards to each of `numHands` hands from the top of `deck`, where the top is the
  * END of the array (the same end `Array.prototype.pop()` draws from). Returns the hands and the
