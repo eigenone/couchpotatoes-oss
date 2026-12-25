@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-25
+
 ### Added
 
 - react: `Hand` accepts `onDrop` for pointer drag-to-play. Dropping a card on an element marked `data-drop-target` (new `Pile` prop `dropTarget`) reports the `PlayIntent` from `@couchpotatoes/ui-core`; Escape or pointer cancel returns the card, and keyboard play is unchanged.
@@ -80,7 +82,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Project website at https://couchpotatoes.eigen1.com.
 - Contributing guide, Code of Conduct and issue templates.
 
-[Unreleased]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.3...HEAD
+[Unreleased]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.4...HEAD
+[0.0.4]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/eigenone/couchpotatoes-oss/releases/tag/v0.0.1

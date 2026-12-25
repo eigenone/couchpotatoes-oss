@@ -12,6 +12,6 @@
     "play": "node dist/play.js"
   },
   "dependencies": {
-    "@couchpotatoes/engine": "0.0.3"
+    "@couchpotatoes/engine": "0.0.4"
   }
 }
