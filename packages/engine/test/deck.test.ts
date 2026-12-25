@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACE_HIGH, cardName, createRandom, deal, draw, recycle, sortCards, standardDeck, take, type Card } from '../src/index.js'
+import { ACE_HIGH, cardName, createRandom, cut, deal, draw, recycle, sortCards, standardDeck, take, type Card } from '../src/index.js'
 
 describe('standardDeck', () => {
   it('has 52 distinct cards, 13 ranks in each of the 4 suits', () => {
@@ -194,5 +194,30 @@ describe('take', () => {
   it('throws a RangeError for an index outside the hand or a non-integer', () => {
     for (const index of [-1, 3, 1.5, Number.NaN]) expect(() => take([1, 2, 3], index)).toThrow(RangeError)
     expect(() => take([], 0)).toThrow(RangeError)
+  })
+})
+
+describe('cut', () => {
+  it('moves the top cards (the end of the array) under the rest', () => {
+    expect(cut([1, 2, 3, 4, 5], 2)).toEqual([4, 5, 1, 2, 3])
+    expect(cut([1, 2, 3, 4, 5], 4)).toEqual([2, 3, 4, 5, 1])
+  })
+
+  it('leaves the deck as it was when cutting nothing or everything', () => {
+    expect(cut([1, 2, 3], 0)).toEqual([1, 2, 3])
+    expect(cut([1, 2, 3], 3)).toEqual([1, 2, 3])
+    expect(cut([], 0)).toEqual([])
+  })
+
+  it('does not modify its input and keeps every card', () => {
+    const deck = standardDeck()
+    const cutDeck = cut(deck, 17)
+    expect(deck).toEqual(standardDeck())
+    expect(cutDeck).toHaveLength(52)
+    expect(cutDeck.at(-1)).toEqual(deck[deck.length - 18])
+  })
+
+  it('throws a RangeError for an index outside the deck or a non-integer', () => {
+    for (const index of [-1, 4, 1.5, Number.NaN]) expect(() => cut([1, 2, 3], index)).toThrow(RangeError)
   })
 })

@@ -70,6 +70,20 @@ export function take<T>(items: readonly T[], index: number): { taken: T; rest: T
 }
 
 /**
+ * Cut a deck: lift the top `index` cards (the END of the array) and put them under the rest, so
+ * the card that was `index` cards down becomes the new top. The input is not modified. Cutting
+ * 0 cards or the whole deck changes nothing. Throws a `RangeError` when `index` is not an integer
+ * from 0 to `deck.length`.
+ */
+export function cut<T>(deck: readonly T[], index: number): T[] {
+  if (!Number.isInteger(index) || index < 0 || index > deck.length) {
+    throw new RangeError(`cut() index must be an integer from 0 to ${deck.length}, got ${index}`)
+  }
+  const split = deck.length - index
+  return [...deck.slice(split), ...deck.slice(0, split)]
+}
+
+/**
  * Recycle a discard pile into a new stock when the draw pile runs out. The top `keep` cards of
  * `discard` (the END of the array, default 1) stay as the new discard pile; everything under them
  * is shuffled with `random` into the new stock. Inputs are not modified. Throws a `RangeError` for
