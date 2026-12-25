@@ -58,6 +58,18 @@ export function draw<T>(deck: readonly T[], count: number): { drawn: T[]; rest: 
 }
 
 /**
+ * Take the item at `index` out of `items` (a hand, say) and return it with the items that remain,
+ * in their original order. The input is not modified. Throws a `RangeError` when `index` is not an
+ * integer inside the array.
+ */
+export function take<T>(items: readonly T[], index: number): { taken: T; rest: T[] } {
+  if (!Number.isInteger(index) || index < 0 || index >= items.length) {
+    throw new RangeError(`take() index must be an integer from 0 to ${items.length - 1}, got ${index}`)
+  }
+  return { taken: items[index]!, rest: [...items.slice(0, index), ...items.slice(index + 1)] }
+}
+
+/**
  * Recycle a discard pile into a new stock when the draw pile runs out. The top `keep` cards of
  * `discard` (the END of the array, default 1) stay as the new discard pile; everything under them
  * is shuffled with `random` into the new stock. Inputs are not modified. Throws a `RangeError` for

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACE_HIGH, cardName, createRandom, deal, draw, recycle, sortCards, standardDeck, type Card } from '../src/index.js'
+import { ACE_HIGH, cardName, createRandom, deal, draw, recycle, sortCards, standardDeck, take, type Card } from '../src/index.js'
 
 describe('standardDeck', () => {
   it('has 52 distinct cards, 13 ranks in each of the 4 suits', () => {
@@ -175,5 +175,24 @@ describe('cardName', () => {
   it('rejects a rank outside 1-13', () => {
     expect(() => cardName({ suit: 'clubs', rank: 14 as never })).toThrow(RangeError)
     expect(() => cardName({ suit: 'clubs', rank: 0 as never })).toThrow(RangeError)
+  })
+})
+
+describe('take', () => {
+  it('removes the item at an index and keeps the rest in order', () => {
+    expect(take(['a', 'b', 'c', 'd'], 1)).toEqual({ taken: 'b', rest: ['a', 'c', 'd'] })
+    expect(take(['a', 'b', 'c'], 0)).toEqual({ taken: 'a', rest: ['b', 'c'] })
+    expect(take(['a', 'b', 'c'], 2)).toEqual({ taken: 'c', rest: ['a', 'b'] })
+  })
+
+  it('does not modify its input', () => {
+    const hand = [1, 2, 3]
+    take(hand, 1)
+    expect(hand).toEqual([1, 2, 3])
+  })
+
+  it('throws a RangeError for an index outside the hand or a non-integer', () => {
+    for (const index of [-1, 3, 1.5, Number.NaN]) expect(() => take([1, 2, 3], index)).toThrow(RangeError)
+    expect(() => take([], 0)).toThrow(RangeError)
   })
 })
