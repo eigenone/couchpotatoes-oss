@@ -11,7 +11,7 @@ Anything a player can do in a game, in the everyday sense ("play a card", "roll 
 The shared play surface of a game: a grid, a map, a track or a table layout. In the engine a board is just part of the [state](#state), for example a 2D array. **(planned)** Dedicated board components are not designed yet.
 
 ### Deck
-An ordered stack of cards that players draw from. `standardDeck()` returns a fresh, ordered 52-card deck; shuffle it with `random.shuffle()`. See also [pile](#pile) and [hand](#hand).
+An ordered stack of cards that players draw from. `standardDeck()` returns a fresh, ordered 52-card deck; shuffle it with `random.shuffle()`. The engine's `deal()`, `draw()`, `cut()` and `recycle()` helpers work on the end of the array as the top of the deck. See also [pile](#pile) and [hand](#hand).
 
 ### Drag intent
 The game-level request a drag produces, such as "play card 2 onto the pile". Dragging with a pointer and playing with the keyboard both produce the same intent, so the game never needs to know which was used. `@couchpotatoes/ui-core` turns pointer movement and drop-target rectangles into intents.

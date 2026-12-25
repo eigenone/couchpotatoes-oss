@@ -65,7 +65,7 @@ random.int(1, 20)              // d20, no modulo bias
 random.shuffle([1, 2, 3, 4])   // new array, Fisher-Yates; input untouched
 random.pick(['rock', 'paper', 'scissors'])
 
-// Deal from the top (end) of a deck (import { deal, draw, sortCards, standardDeck }); throws if the deck is too small:
+// Deal from the top (end) of a deck (import { cardName, cut, deal, draw, recycle, sortCards, standardDeck, take }); throws if the deck is too small:
 const { hands, rest } = deal(random.shuffle(standardDeck()), 4, 5)
 
 // Later, draw cards from the same end (topmost first); also throws if there are too few:
@@ -73,6 +73,18 @@ const { drawn, rest: stock } = draw(rest, 2)
 
 // Sort a hand for display (suit then rank by default; options: by, suitOrder, rankOrder: ACE_HIGH):
 const tidy = sortCards(hands[0]!)
+
+// Pull one card out of a hand by index; the input is not modified (throws RangeError on a bad index):
+const { taken, rest: others } = take(tidy, 0)
+
+// Cut the deck: move the top 10 cards under the rest (returns a new array):
+const cutDeck = cut(stock, 10)
+
+// When the stock runs out, shuffle the discard pile into a new stock, keeping the top card showing:
+const { stock: fresh, discard: pile } = recycle(discardPile, random)
+
+// Plain-English name for logs and screen readers:
+cardName(taken) // e.g. "Queen of hearts"
 
 // Save and restore mid-game (for example in a snapshot):
 const saved = random.getState()
