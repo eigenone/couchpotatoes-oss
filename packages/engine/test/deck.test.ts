@@ -19,6 +19,29 @@ describe('standardDeck', () => {
     expect(b[0]).toEqual({ suit: 'clubs', rank: 1 })
     expect(standardDeck()[51]).toEqual({ suit: 'spades', rank: 13 })
   })
+
+  it('combines several decks with { decks }, each card present exactly that many times', () => {
+    const deck = standardDeck({ decks: 3 })
+    expect(deck).toHaveLength(156)
+    expect(deck.slice(0, 52)).toEqual(standardDeck())
+    expect(deck.slice(52, 104)).toEqual(standardDeck())
+    const counts = new Map<string, number>()
+    for (const c of deck) counts.set(`${c.suit}-${c.rank}`, (counts.get(`${c.suit}-${c.rank}`) ?? 0) + 1)
+    expect(counts.size).toBe(52)
+    expect([...counts.values()].every((n) => n === 3)).toBe(true)
+  })
+
+  it('gives every card of a multi-deck its own object', () => {
+    const deck = standardDeck({ decks: 2 })
+    deck[0]!.rank = 2
+    expect(deck[52]).toEqual({ suit: 'clubs', rank: 1 })
+  })
+
+  it('throws a RangeError unless decks is a positive integer', () => {
+    for (const decks of [0, -1, 1.5, NaN, Infinity]) {
+      expect(() => standardDeck({ decks })).toThrow(RangeError)
+    }
+  })
 })
 
 describe('deal', () => {

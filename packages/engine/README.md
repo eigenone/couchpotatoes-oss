@@ -67,6 +67,7 @@ random.pick(['rock', 'paper', 'scissors'])
 
 // Deal from the top (end) of a deck (import { cardName, cut, deal, draw, peek, recycle, sameCard, sortCards, standardDeck, take }); throws if the deck is too small:
 const { hands, rest } = deal(random.shuffle(standardDeck()), 4, 5)
+standardDeck({ decks: 2 })     // 104 cards for double-deck games; decks must be a positive integer
 
 // Later, draw cards from the same end (topmost first); also throws if there are too few:
 const { drawn, rest: stock } = draw(rest, 2)

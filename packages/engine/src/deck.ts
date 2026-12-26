@@ -12,9 +12,20 @@ export interface Card {
 const ACE_LOW: readonly Rank[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 const SUITS: readonly Suit[] = ['clubs', 'diamonds', 'hearts', 'spades']
 
-/** A fresh, ordered 52-card deck. Shuffle it with `random.shuffle()`. */
-export function standardDeck(): Card[] {
-  return SUITS.flatMap((suit) => Array.from({ length: 13 }, (_, i) => ({ suit, rank: (i + 1) as Rank })))
+export interface StandardDeckOptions {
+  /** How many 52-card decks to combine, for games played with a shoe or double deck. Default 1. */
+  decks?: number
+}
+
+/**
+ * A fresh, ordered 52-card deck. Shuffle it with `random.shuffle()`. Pass `{ decks: 2 }` for two
+ * decks (the full ordered deck repeated). Throws a `RangeError` unless `decks` is a positive integer.
+ */
+export function standardDeck(options: StandardDeckOptions = {}): Card[] {
+  const { decks = 1 } = options
+  if (!Number.isInteger(decks) || decks < 1) throw new RangeError(`standardDeck: decks must be a positive integer, got ${decks}`)
+  const one = SUITS.flatMap((suit) => ACE_LOW.map((rank) => ({ suit, rank })))
+  return Array.from({ length: decks }, () => one.map((card) => ({ ...card }))).flat()
 }
 
 /** True when two cards have the same suit and rank, however they were created. */
