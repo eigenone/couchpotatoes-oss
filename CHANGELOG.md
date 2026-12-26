@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Engine: `sameCard(a, b)` compares two cards by suit and rank, for finding a card in a hand after `deal`, `take` or a restored snapshot. (#39)
+
 ## [0.0.4] - 2026-12-25
 
 ### Added

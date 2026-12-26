@@ -17,6 +17,11 @@ export function standardDeck(): Card[] {
   return SUITS.flatMap((suit) => Array.from({ length: 13 }, (_, i) => ({ suit, rank: (i + 1) as Rank })))
 }
 
+/** True when two cards have the same suit and rank, however they were created. */
+export function sameCard(a: Card, b: Card): boolean {
+  return a.suit === b.suit && a.rank === b.rank
+}
+
 const RANK_NAMES: Readonly<Partial<Record<Rank, string>>> = { 1: 'Ace', 11: 'Jack', 12: 'Queen', 13: 'King' }
 
 /**

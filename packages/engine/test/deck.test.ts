@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACE_HIGH, cardName, createRandom, cut, deal, draw, recycle, sortCards, standardDeck, take, type Card } from '../src/index.js'
+import { ACE_HIGH, cardName, createRandom, cut, deal, draw, recycle, sameCard, sortCards, standardDeck, take, type Card } from '../src/index.js'
 
 describe('standardDeck', () => {
   it('has 52 distinct cards, 13 ranks in each of the 4 suits', () => {
@@ -219,5 +219,22 @@ describe('cut', () => {
 
   it('throws a RangeError for an index outside the deck or a non-integer', () => {
     for (const index of [-1, 4, 1.5, Number.NaN]) expect(() => cut([1, 2, 3], index)).toThrow(RangeError)
+  })
+})
+
+describe('sameCard', () => {
+  it('is true for two cards with the same suit and rank, even as different objects', () => {
+    expect(sameCard({ suit: 'hearts', rank: 12 }, { suit: 'hearts', rank: 12 })).toBe(true)
+  })
+
+  it('is false when the suit or the rank differs', () => {
+    expect(sameCard({ suit: 'hearts', rank: 12 }, { suit: 'spades', rank: 12 })).toBe(false)
+    expect(sameCard({ suit: 'hearts', rank: 12 }, { suit: 'hearts', rank: 11 })).toBe(false)
+  })
+
+  it('finds a card in a dealt hand by value', () => {
+    const { hands } = deal(createRandom('same').shuffle(standardDeck()), 1, 7)
+    const copy = { ...hands[0]![3]! }
+    expect(hands[0]!.findIndex((c) => sameCard(c, copy))).toBe(3)
   })
 })

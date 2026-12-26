@@ -65,7 +65,7 @@ random.int(1, 20)              // d20, no modulo bias
 random.shuffle([1, 2, 3, 4])   // new array, Fisher-Yates; input untouched
 random.pick(['rock', 'paper', 'scissors'])
 
-// Deal from the top (end) of a deck (import { cardName, cut, deal, draw, recycle, sortCards, standardDeck, take }); throws if the deck is too small:
+// Deal from the top (end) of a deck (import { cardName, cut, deal, draw, recycle, sameCard, sortCards, standardDeck, take }); throws if the deck is too small:
 const { hands, rest } = deal(random.shuffle(standardDeck()), 4, 5)
 
 // Later, draw cards from the same end (topmost first); also throws if there are too few:
@@ -82,6 +82,9 @@ const cutDeck = cut(stock, 10)
 
 // When the stock runs out, shuffle the discard pile into a new stock, keeping the top card showing:
 const { stock: fresh, discard: pile } = recycle(discardPile, random)
+
+// Compare cards by value, not identity (true when suit and rank match):
+sameCard(taken, { suit: 'hearts', rank: 12 })
 
 // Plain-English name for logs and screen readers:
 cardName(taken) // e.g. "Queen of hearts"
