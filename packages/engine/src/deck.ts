@@ -63,6 +63,14 @@ export function draw<T>(deck: readonly T[], count: number): { drawn: T[]; rest: 
 }
 
 /**
+ * Look at the top of a pile (the END of the array) without removing it. Returns `undefined` for an
+ * empty pile. The input is not modified.
+ */
+export function peek<T>(pile: readonly T[]): T | undefined {
+  return pile[pile.length - 1]
+}
+
+/**
  * Take the item at `index` out of `items` (a hand, say) and return it with the items that remain,
  * in their original order. The input is not modified. Throws a `RangeError` when `index` is not an
  * integer inside the array.

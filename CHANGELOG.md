@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - Engine: `sameCard(a, b)` compares two cards by suit and rank, for finding a card in a hand after `deal`, `take` or a restored snapshot. (#39)
+- Engine: `peek(pile)` returns the top card of a pile (the end of the array) without removing it, or `undefined` when the pile is empty. (#40)
 
 ## [0.0.4] - 2026-12-25
 

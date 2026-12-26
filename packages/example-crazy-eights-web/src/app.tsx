@@ -1,4 +1,4 @@
-import { createGame, createRandom, sortCards, type Suit } from '@couchpotatoes/engine'
+import { createGame, createRandom, peek, sortCards, type Suit } from '@couchpotatoes/engine'
 import { crazyEights, type CrazyEightsView } from '@couchpotatoes/example-crazy-eights'
 import { Deck, Hand, LiveRegion, Pile, cardLabel, useAnnouncer } from '@couchpotatoes/react'
 import { useEffect, useRef, useState } from 'react'
@@ -42,7 +42,7 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
   const hand = view.hands[HUMAN]!
   // Display order: indexes into `hand`. Sorting only changes what you see; moves still use engine indexes.
   const order = sorted ? sortCards(hand).map((card) => hand.indexOf(card)) : hand.map((_, i) => i)
-  const top = view.discard[view.discard.length - 1]!
+  const top = peek(view.discard)!
   const winners = game.result?.winners
   const outcome = describeResult(winners)
   const myTurn = !winners && seat === HUMAN

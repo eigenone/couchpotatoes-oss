@@ -65,11 +65,14 @@ random.int(1, 20)              // d20, no modulo bias
 random.shuffle([1, 2, 3, 4])   // new array, Fisher-Yates; input untouched
 random.pick(['rock', 'paper', 'scissors'])
 
-// Deal from the top (end) of a deck (import { cardName, cut, deal, draw, recycle, sameCard, sortCards, standardDeck, take }); throws if the deck is too small:
+// Deal from the top (end) of a deck (import { cardName, cut, deal, draw, peek, recycle, sameCard, sortCards, standardDeck, take }); throws if the deck is too small:
 const { hands, rest } = deal(random.shuffle(standardDeck()), 4, 5)
 
 // Later, draw cards from the same end (topmost first); also throws if there are too few:
 const { drawn, rest: stock } = draw(rest, 2)
+
+// Look at the top card of a pile without removing it (undefined when empty):
+peek(rest)
 
 // Sort a hand for display (suit then rank by default; options: by, suitOrder, rankOrder: ACE_HIGH):
 const tidy = sortCards(hands[0]!)

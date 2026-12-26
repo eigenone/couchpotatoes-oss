@@ -1,4 +1,4 @@
-import { deal, defineGame, invalid, recycle, standardDeck, type Card, type GameResult, type MoveCall, type Suit } from '@couchpotatoes/engine'
+import { deal, defineGame, invalid, peek, recycle, standardDeck, type Card, type GameResult, type MoveCall, type Suit } from '@couchpotatoes/engine'
 
 export interface CrazyEightsState {
   /** Face-down draw pile. The top is the end of the array. */
@@ -23,7 +23,7 @@ export interface CrazyEightsView {
 const SUITS: readonly Suit[] = ['clubs', 'diamonds', 'hearts', 'spades']
 const WILD = 8
 
-const top = (s: CrazyEightsState): Card => s.discard[s.discard.length - 1]!
+const top = (s: CrazyEightsState): Card => peek(s.discard)!
 
 function matches(card: Card, s: CrazyEightsState): boolean {
   return card.rank === WILD || card.suit === s.activeSuit || card.rank === top(s).rank

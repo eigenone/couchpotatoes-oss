@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACE_HIGH, cardName, createRandom, cut, deal, draw, recycle, sameCard, sortCards, standardDeck, take, type Card } from '../src/index.js'
+import { ACE_HIGH, cardName, createRandom, cut, deal, draw, peek, recycle, sameCard, sortCards, standardDeck, take, type Card } from '../src/index.js'
 
 describe('standardDeck', () => {
   it('has 52 distinct cards, 13 ranks in each of the 4 suits', () => {
@@ -236,5 +236,22 @@ describe('sameCard', () => {
     const { hands } = deal(createRandom('same').shuffle(standardDeck()), 1, 7)
     const copy = { ...hands[0]![3]! }
     expect(hands[0]!.findIndex((c) => sameCard(c, copy))).toBe(3)
+  })
+})
+
+describe('peek', () => {
+  it('returns the top (last) item without removing it', () => {
+    const pile = [{ suit: 'clubs', rank: 2 }, { suit: 'hearts', rank: 12 }] satisfies Card[]
+    expect(peek(pile)).toEqual({ suit: 'hearts', rank: 12 })
+    expect(pile).toHaveLength(2)
+  })
+
+  it('returns undefined for an empty pile', () => {
+    expect(peek([])).toBeUndefined()
+  })
+
+  it('agrees with the end that draw() takes from', () => {
+    const deck = createRandom(7).shuffle(standardDeck())
+    expect(peek(deck)).toEqual(draw(deck, 1).drawn[0])
   })
 })
