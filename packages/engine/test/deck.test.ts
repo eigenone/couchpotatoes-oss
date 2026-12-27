@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACE_HIGH, cardName, createRandom, cut, deal, draw, peek, recycle, sameCard, sortCards, standardDeck, take, type Card } from '../src/index.js'
+import { ACE_HIGH, cardName, createRandom, cut, deal, draw, groupCards, peek, recycle, sameCard, sortCards, standardDeck, take, type Card } from '../src/index.js'
 
 describe('standardDeck', () => {
   it('has 52 distinct cards, 13 ranks in each of the 4 suits', () => {
@@ -276,5 +276,39 @@ describe('peek', () => {
   it('agrees with the end that draw() takes from', () => {
     const deck = createRandom(7).shuffle(standardDeck())
     expect(peek(deck)).toEqual(draw(deck, 1).drawn[0])
+  })
+})
+
+describe('groupCards', () => {
+  const hand = [
+    { suit: 'hearts', rank: 7 },
+    { suit: 'clubs', rank: 7 },
+    { suit: 'hearts', rank: 2 },
+    { suit: 'spades', rank: 7 },
+  ] satisfies Card[]
+
+  it('groups by rank, keeping first-seen key order and card order', () => {
+    const groups = groupCards(hand, 'rank')
+    expect([...groups.keys()]).toEqual([7, 2])
+    expect(groups.get(7)).toEqual([hand[0], hand[1], hand[3]])
+    expect(groups.get(2)).toEqual([hand[2]])
+  })
+
+  it('groups by suit', () => {
+    const groups = groupCards(hand, 'suit')
+    expect([...groups.keys()]).toEqual(['hearts', 'clubs', 'spades'])
+    expect(groups.get('hearts')).toEqual([hand[0], hand[2]])
+  })
+
+  it('returns an empty map for no cards and does not modify the input', () => {
+    expect(groupCards([], 'rank').size).toBe(0)
+    const copy = structuredClone(hand)
+    groupCards(hand, 'suit')
+    expect(hand).toEqual(copy)
+  })
+
+  it('finds a set: ranks held three or more times', () => {
+    const sets = [...groupCards(hand, 'rank')].filter(([, cards]) => cards.length >= 3)
+    expect(sets.map(([rank]) => rank)).toEqual([7])
   })
 })

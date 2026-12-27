@@ -150,3 +150,21 @@ export function sortCards(cards: readonly Card[], options: SortCardsOptions = {}
     .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1])
     .map((x) => x.card)
 }
+
+/**
+ * Group cards by `'rank'` or `'suit'`, for spotting pairs, sets and flushes. Returns a `Map` whose
+ * keys are in first-seen order and whose cards keep their order from `cards`. The input is not
+ * modified and the card objects are not copied.
+ */
+export function groupCards(cards: readonly Card[], by: 'rank'): Map<Rank, Card[]>
+export function groupCards(cards: readonly Card[], by: 'suit'): Map<Suit, Card[]>
+export function groupCards(cards: readonly Card[], by: 'rank' | 'suit'): Map<Rank | Suit, Card[]> {
+  const groups = new Map<Rank | Suit, Card[]>()
+  for (const card of cards) {
+    const key = card[by]
+    const group = groups.get(key)
+    if (group) group.push(card)
+    else groups.set(key, [card])
+  }
+  return groups
+}
