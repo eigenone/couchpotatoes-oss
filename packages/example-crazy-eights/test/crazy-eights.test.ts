@@ -50,6 +50,14 @@ describe('play', () => {
     expect([g.currentPlayer, g.log.length]).toEqual([0, 0])
   })
 
+  it('names the top card in words when rejecting, as players hear it', () => {
+    const g = rigged({ ...base, discard: [c(12, 'hearts')], hands: [[c(9, 'clubs')], [c(3, 'clubs')]] })
+    expect(g.validate('play', 0)).toMatchObject({
+      ok: false,
+      reason: 'That card does not match the Queen of hearts (suit in play: hearts)',
+    })
+  })
+
   it('rejects an index outside the hand', () => {
     const g = rigged({ ...base, hands: [[c(9, 'hearts')], [c(3, 'clubs')]] })
     expect(g.validate('play', 5).ok).toBe(false)

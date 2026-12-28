@@ -13,6 +13,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - Engine: `indexOfCard(cards, card)` returns the index of the first card matching by suit and rank, or -1, for turning a picked card into the index `take()` expects. (#44)
 - Engine: `isCard(value)` is a type guard for a well-formed card (known suit, integer rank 1-13), for validating card arguments that reach a move from a UI or the network. (#45)
 
+### Fixed
+
+- Crazy Eights: rejecting an unplayable card now names the top card in words ("does not match the Queen of hearts") instead of by number ("the 12 of hearts"). The browser demo shows and speaks this reason.
+
 ## [0.0.4] - 2026-12-25
 
 ### Added

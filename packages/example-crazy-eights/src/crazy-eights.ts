@@ -1,4 +1,4 @@
-import { deal, defineGame, invalid, peek, recycle, standardDeck, type Card, type GameResult, type MoveCall, type Suit } from '@couchpotatoes/engine'
+import { cardName, deal, defineGame, invalid, peek, recycle, standardDeck, type Card, type GameResult, type MoveCall, type Suit } from '@couchpotatoes/engine'
 
 export interface CrazyEightsState {
   /** Face-down draw pile. The top is the end of the array. */
@@ -65,7 +65,7 @@ export const crazyEights = defineGame({
       if (!Number.isInteger(index) || index < 0 || index >= hand.length) return invalid('No such card in your hand')
       const card = hand[index]!
       if (!matches(card, state)) {
-        return invalid(`That card does not match the ${top(state).rank} of ${top(state).suit} (suit in play: ${state.activeSuit})`)
+        return invalid(`That card does not match the ${cardName(top(state))} (suit in play: ${state.activeSuit})`)
       }
       if (card.rank === WILD) {
         if (suit === undefined) return invalid('Playing an 8: choose a suit to call')
