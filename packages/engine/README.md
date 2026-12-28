@@ -65,7 +65,7 @@ random.int(1, 20)              // d20, no modulo bias
 random.shuffle([1, 2, 3, 4])   // new array, Fisher-Yates; input untouched
 random.pick(['rock', 'paper', 'scissors'])
 
-// Deal from the top (end) of a deck (import { cardName, cut, deal, draw, groupCards, indexOfCard, peek, recycle, sameCard, sortCards, standardDeck, take }); throws if the deck is too small:
+// Deal from the top (end) of a deck (import { cardName, cut, deal, draw, groupCards, indexOfCard, isCard, peek, recycle, sameCard, sortCards, standardDeck, take }); throws if the deck is too small:
 const { hands, rest } = deal(random.shuffle(standardDeck()), 4, 5)
 standardDeck({ decks: 2 })     // 104 cards for double-deck games; decks must be a positive integer
 
@@ -95,6 +95,9 @@ sameCard(taken, { suit: 'hearts', rank: 12 })
 
 // Find a card in a hand by value (-1 when absent), e.g. to feed take():
 indexOfCard(hand, { suit: 'hearts', rank: 12 })
+
+// Check a card argument from a UI or the network before trusting it (a type guard):
+isCard({ suit: 'hearts', rank: 12 }) // true; false for rank 14, an unknown suit, null...
 
 // Plain-English name for logs and screen readers:
 cardName(taken) // e.g. "Queen of hearts"

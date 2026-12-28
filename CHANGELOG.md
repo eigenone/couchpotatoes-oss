@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Engine: `standardDeck({ decks })` combines several 52-card decks for double-deck and shoe games, throwing a `RangeError` unless `decks` is a positive integer. `standardDeck()` is unchanged. (#41)
 - Engine: `groupCards(cards, 'rank' | 'suit')` groups a hand into a `Map` (keys in first-seen order, cards in their original order), for finding pairs, sets and flushes. (#43)
 - Engine: `indexOfCard(cards, card)` returns the index of the first card matching by suit and rank, or -1, for turning a picked card into the index `take()` expects. (#44)
+- Engine: `isCard(value)` is a type guard for a well-formed card (known suit, integer rank 1-13), for validating card arguments that reach a move from a UI or the network. (#45)
 
 ## [0.0.4] - 2026-12-25
 

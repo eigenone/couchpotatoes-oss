@@ -28,6 +28,17 @@ export function standardDeck(options: StandardDeckOptions = {}): Card[] {
   return Array.from({ length: decks }, () => one.map((card) => ({ ...card }))).flat()
 }
 
+/**
+ * Type guard for a well-formed card: an object with a known suit and an integer rank from 1 to 13.
+ * Use it in a move to check a card argument that came from a UI or the network before trusting it.
+ * Extra properties are ignored, and anything that is not a card (including `null`) returns false.
+ */
+export function isCard(value: unknown): value is Card {
+  if (typeof value !== 'object' || value === null) return false
+  const { suit, rank } = value as Record<string, unknown>
+  return SUITS.includes(suit as Suit) && Number.isInteger(rank) && (rank as number) >= 1 && (rank as number) <= 13
+}
+
 /** True when two cards have the same suit and rank, however they were created. */
 export function sameCard(a: Card, b: Card): boolean {
   return a.suit === b.suit && a.rank === b.rank

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACE_HIGH, cardName, createRandom, cut, deal, draw, groupCards, indexOfCard, peek, recycle, sameCard, sortCards, standardDeck, take, type Card } from '../src/index.js'
+import { ACE_HIGH, cardName, createRandom, cut, deal, draw, groupCards, indexOfCard, isCard, peek, recycle, sameCard, sortCards, standardDeck, take, type Card } from '../src/index.js'
 
 describe('standardDeck', () => {
   it('has 52 distinct cards, 13 ranks in each of the 4 suits', () => {
@@ -334,5 +334,33 @@ describe('indexOfCard', () => {
     expect(taken).toEqual({ suit: 'clubs', rank: 4 })
     expect(rest).toHaveLength(2)
     expect(hand).toHaveLength(3)
+  })
+})
+
+describe('isCard', () => {
+  it('accepts every card of a standard deck', () => {
+    expect(standardDeck().every(isCard)).toBe(true)
+  })
+
+  it('ignores extra properties', () => {
+    expect(isCard({ suit: 'spades', rank: 1, id: 'x' })).toBe(true)
+  })
+
+  it('rejects unknown suits and out-of-range or non-integer ranks', () => {
+    expect(isCard({ suit: 'stars', rank: 5 })).toBe(false)
+    expect(isCard({ suit: 'hearts', rank: 0 })).toBe(false)
+    expect(isCard({ suit: 'hearts', rank: 14 })).toBe(false)
+    expect(isCard({ suit: 'hearts', rank: 2.5 })).toBe(false)
+    expect(isCard({ suit: 'hearts', rank: '5' })).toBe(false)
+    expect(isCard({ suit: 'hearts', rank: NaN })).toBe(false)
+  })
+
+  it('rejects missing fields and non-objects', () => {
+    expect(isCard({ suit: 'hearts' })).toBe(false)
+    expect(isCard({ rank: 5 })).toBe(false)
+    expect(isCard(null)).toBe(false)
+    expect(isCard(undefined)).toBe(false)
+    expect(isCard('7 of clubs')).toBe(false)
+    expect(isCard(7)).toBe(false)
   })
 })

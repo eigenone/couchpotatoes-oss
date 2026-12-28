@@ -22,4 +22,4 @@ export {
   type TurnOrderFn,
 } from './game.js'
 export { playRandomGame, type Playout, type PlayoutOptions } from './playout.js'
-export { ACE_HIGH, cardName, cut, deal, draw, groupCards, indexOfCard, peek, recycle, sameCard, sortCards, standardDeck, take, type Card, type Rank, type SortCardsOptions, type StandardDeckOptions, type Suit } from './deck.js'
+export { ACE_HIGH, cardName, cut, deal, draw, groupCards, indexOfCard, isCard, peek, recycle, sameCard, sortCards, standardDeck, take, type Card, type Rank, type SortCardsOptions, type StandardDeckOptions, type Suit } from './deck.js'
