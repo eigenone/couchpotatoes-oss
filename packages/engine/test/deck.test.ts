@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACE_HIGH, cardName, createRandom, cut, deal, draw, groupCards, peek, recycle, sameCard, sortCards, standardDeck, take, type Card } from '../src/index.js'
+import { ACE_HIGH, cardName, createRandom, cut, deal, draw, groupCards, indexOfCard, peek, recycle, sameCard, sortCards, standardDeck, take, type Card } from '../src/index.js'
 
 describe('standardDeck', () => {
   it('has 52 distinct cards, 13 ranks in each of the 4 suits', () => {
@@ -310,5 +310,29 @@ describe('groupCards', () => {
   it('finds a set: ranks held three or more times', () => {
     const sets = [...groupCards(hand, 'rank')].filter(([, cards]) => cards.length >= 3)
     expect(sets.map(([rank]) => rank)).toEqual([7])
+  })
+})
+
+describe('indexOfCard', () => {
+  const hand: Card[] = [
+    { suit: 'clubs', rank: 4 },
+    { suit: 'hearts', rank: 12 },
+    { suit: 'hearts', rank: 12 },
+  ]
+
+  it('finds a card by value, not identity, and returns the first match', () => {
+    expect(indexOfCard(hand, { suit: 'hearts', rank: 12 })).toBe(1)
+  })
+
+  it('returns -1 when the card is absent or the hand is empty', () => {
+    expect(indexOfCard(hand, { suit: 'spades', rank: 12 })).toBe(-1)
+    expect(indexOfCard([], { suit: 'hearts', rank: 12 })).toBe(-1)
+  })
+
+  it('pairs with take() and does not modify the hand', () => {
+    const { taken, rest } = take(hand, indexOfCard(hand, { suit: 'clubs', rank: 4 }))
+    expect(taken).toEqual({ suit: 'clubs', rank: 4 })
+    expect(rest).toHaveLength(2)
+    expect(hand).toHaveLength(3)
   })
 })

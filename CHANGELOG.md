@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Engine: `peek(pile)` returns the top card of a pile (the end of the array) without removing it, or `undefined` when the pile is empty. (#40)
 - Engine: `standardDeck({ decks })` combines several 52-card decks for double-deck and shoe games, throwing a `RangeError` unless `decks` is a positive integer. `standardDeck()` is unchanged. (#41)
 - Engine: `groupCards(cards, 'rank' | 'suit')` groups a hand into a `Map` (keys in first-seen order, cards in their original order), for finding pairs, sets and flushes. (#43)
+- Engine: `indexOfCard(cards, card)` returns the index of the first card matching by suit and rank, or -1, for turning a picked card into the index `take()` expects. (#44)
 
 ## [0.0.4] - 2026-12-25
 

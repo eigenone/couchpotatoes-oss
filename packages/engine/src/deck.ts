@@ -33,6 +33,14 @@ export function sameCard(a: Card, b: Card): boolean {
   return a.suit === b.suit && a.rank === b.rank
 }
 
+/**
+ * Index of the first card in `cards` with the same suit and rank as `card`, or -1 when there is
+ * none. Handy for turning a card a player picked into the `index` that `take()` expects.
+ */
+export function indexOfCard(cards: readonly Card[], card: Card): number {
+  return cards.findIndex((c) => sameCard(c, card))
+}
+
 const RANK_NAMES: Readonly<Partial<Record<Rank, string>>> = { 1: 'Ace', 11: 'Jack', 12: 'Queen', 13: 'King' }
 
 /**
