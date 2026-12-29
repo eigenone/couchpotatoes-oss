@@ -4,6 +4,8 @@ A playable browser Crazy Eights table: you against a random bot, built on
 [`@couchpotatoes/react`](../react) and the [Crazy Eights example](../example-crazy-eights).
 It is the reference for wiring engine state into `Hand`, `Deck`, `Pile` and `LiveRegion`.
 
+**Play it online:** https://couchpotatoes.eigen1.com/play/ (rebuilt from `main` on every push by `.github/workflows/pages.yml`).
+
 ```sh
 npm install
 npm run dev -w @couchpotatoes/example-crazy-eights-web     # http://localhost:5173

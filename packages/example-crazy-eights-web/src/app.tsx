@@ -24,7 +24,15 @@ export function describeDraw(who: 'You' | 'Opponent', stockBefore: number): stri
 
 export function App() {
   const [round, setRound] = useState(newSeed)
-  return <Table key={round} seed={round} onRestart={() => setRound(newSeed())} />
+  return (
+    <>
+      <nav className="site" aria-label="CouchPotatoes">
+        <a href="/">← CouchPotatoes</a>
+        <a href="https://github.com/eigenone/couchpotatoes-oss/tree/main/packages/example-crazy-eights-web">How this table is built</a>
+      </nav>
+      <Table key={round} seed={round} onRestart={() => setRound(newSeed())} />
+    </>
+  )
 }
 
 /** You (seat 1) against a random bot (seat 2). Every move goes through the engine, so illegal plays are rejected with a reason. */
@@ -120,7 +128,6 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
       <Hand
         label="Your hand"
         cards={order.map((i) => hand[i]!)}
-        width={560}
         onPlay={([index]) => choose(order[index!]!)}
         onDrop={({ indexes }) => choose(order[indexes[0]!]!)}
         onDragChange={(index) => setDragging(index === null ? null : order[index]!)}
