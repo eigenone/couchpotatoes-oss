@@ -23,6 +23,19 @@ describe('Crazy Eights browser demo', () => {
     expect(status()).toContain('Opponent holds 7 cards')
   })
 
+  it("shows the opponent's hand face down, outside the tab order, and keeps it in step", () => {
+    render(<App />)
+    const group = () => screen.getByRole('group', { name: /^Opponent's hand/ })
+    expect(group().getAttribute('aria-label')).toBe("Opponent's hand, 7 cards")
+    expect(group().querySelectorAll('.cp-card')).toHaveLength(7)
+    expect(group().querySelectorAll('[tabindex], [draggable="true"]')).toHaveLength(0)
+    // Face-down cards carry no identity: no rank or suit text anywhere in the group.
+    expect(group().textContent).toBe('')
+    expect(group().innerHTML).not.toMatch(/hearts|spades|clubs|diamonds/i)
+    // Only your own hand is in the options list.
+    expect(screen.getAllByRole('option')).toHaveLength(7)
+  })
+
   it('lets the opponent move after you, and announces it', () => {
     render(<App />)
     // With the pinned deal the 3♣ (fourth card) matches the 10♣ on the pile.

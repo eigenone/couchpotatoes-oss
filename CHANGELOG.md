@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Engine: `indexOfCard(cards, card)` returns the index of the first card matching by suit and rank, or -1, for turning a picked card into the index `take()` expects. (#44)
 - Engine: `isCard(value)` is a type guard for a well-formed card (known suit, integer rank 1-13), for validating card arguments that reach a move from a UI or the network. (#45)
 - example-crazy-eights-web: the demo is live at https://couchpotatoes.eigen1.com/play/, deployed by a new Pages workflow that publishes only the website files and the built demo. It now fits phone screens (the hand measures its container instead of a fixed 560px) and links back to the site.
+- example-crazy-eights-web: the opponent's hand is drawn face down above the table, so you can see how many cards they hold. It is not focusable and exposes only its card count to screen readers. (#47)
 
 ### Fixed
 

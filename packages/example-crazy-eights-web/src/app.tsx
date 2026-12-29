@@ -1,7 +1,7 @@
 import { createGame, createRandom, peek, sortCards, type Suit } from '@couchpotatoes/engine'
 import { crazyEights, type CrazyEightsView } from '@couchpotatoes/example-crazy-eights'
-import { Deck, Hand, LiveRegion, Pile, cardLabel, useAnnouncer } from '@couchpotatoes/react'
-import { useEffect, useRef, useState } from 'react'
+import { Card, Deck, Hand, LiveRegion, Pile, cardLabel, useAnnouncer } from '@couchpotatoes/react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 const SUITS: Suit[] = ['clubs', 'diamonds', 'hearts', 'spades']
 const HUMAN = 0
@@ -20,6 +20,19 @@ export function describeResult(winners: readonly number[] | undefined): string |
 export function describeDraw(who: 'You' | 'Opponent', stockBefore: number): string {
   const drew = `${who} drew a card`
   return stockBefore === 0 ? `${drew}. The discard pile was shuffled into a new draw pile.` : drew
+}
+
+/** The opponent's cards, face down. Not focusable or draggable; the group's name carries the count for screen readers. */
+export function OpponentHand({ count }: { count: number }) {
+  return (
+    <div className="opponent" role="group" aria-label={`Opponent's hand, ${count} ${count === 1 ? 'card' : 'cards'}`}>
+      {Array.from({ length: count }, (_, i) => (
+        <span key={i} aria-hidden="true" className="opponent__card">
+          <Card style={{ '--cp-card-width': '2.5rem' } as CSSProperties} />
+        </span>
+      ))}
+    </div>
+  )
 }
 
 export function App() {
@@ -116,6 +129,7 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
         {outcome ?? (myTurn ? 'Your turn.' : 'Opponent is thinking…')} Suit in play:{' '}
         <strong>{view.activeSuit}</strong>. Opponent holds {view.handSizes[1]} cards.
       </p>
+      <OpponentHand count={view.handSizes[1]!} />
       <div className="felt">
         <Deck count={view.stockCount} onDraw={() => myTurn && simple('draw', describeDraw('You', view.stockCount))} />
         <Pile top={top} count={view.discard.length} dropTarget="pile" droppable={myTurn && dragging !== null && legal(dragging)} />
