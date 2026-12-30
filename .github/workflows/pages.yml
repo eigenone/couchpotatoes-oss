@@ -1,7 +1,7 @@
 name: Pages
 
 # Publishes the website and the playable Crazy Eights demo (at /play/) to GitHub Pages.
-# Only the files listed below are published, not the whole repository.
+# Only the files listed in scripts/assemble-site.sh are published, not the whole repository.
 
 on:
   push:
@@ -28,11 +28,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build -w @couchpotatoes/example-crazy-eights-web
-      - name: Assemble site
-        run: |
-          mkdir _site
-          cp index.html 404.html CNAME favicon.svg og-image.png robots.txt sitemap.xml _site/
-          cp -R packages/example-crazy-eights-web/dist _site/play
+      - run: scripts/assemble-site.sh
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

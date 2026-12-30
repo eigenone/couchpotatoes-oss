@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- CI: a new `site` job builds the demo and assembles the published website with `scripts/assemble-site.sh`, the same script the Pages workflow deploys with. Pull requests that break the demo build, drop a site file or leave the demo page pointing at a missing script or stylesheet now fail before they reach main. (#46)
+
 ## [0.0.5] - 2026-12-29
 
 ### Added

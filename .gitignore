@@ -5,3 +5,4 @@ thinking/
 node_modules/
 dist/
 *.tsbuildinfo
+_site/
