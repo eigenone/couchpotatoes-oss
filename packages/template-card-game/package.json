@@ -1,0 +1,16 @@
+{
+  "name": "@couchpotatoes/template-card-game",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Starter template: the smallest complete card game (High Card) on @couchpotatoes/engine. Copy this folder to start your own.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@couchpotatoes/engine": "0.0.6"
+  }
+}
