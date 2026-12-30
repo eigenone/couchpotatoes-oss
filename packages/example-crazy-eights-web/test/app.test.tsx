@@ -20,7 +20,7 @@ describe('Crazy Eights browser demo', () => {
     expect(screen.getByRole('heading', { name: 'Crazy Eights' })).toBeTruthy()
     expect(screen.getAllByRole('option')).toHaveLength(7)
     expect(status()).toContain('Your turn.')
-    expect(status()).toContain('Opponent holds 7 cards')
+    expect(status()).toContain("Opponent holds 7 cards.")
   })
 
   it("shows the opponent's hand face down, outside the tab order, and keeps it in step", () => {
@@ -133,6 +133,45 @@ describe('Crazy Eights browser demo', () => {
     expect(document.body.textContent).toMatch(/You played the 3 of clubs/i)
   })
 
+  it('plays 3- and 4-player games to the end against named bots', () => {
+    for (const n of [3, 4]) {
+      render(<App />)
+      fireEvent.click(screen.getByRole('button', { name: `${n} players` }))
+      expect(screen.getByRole('button', { name: `${n} players` }).getAttribute('aria-pressed')).toBe('true')
+      expect(screen.getAllByRole('option')).toHaveLength(5)
+      expect(screen.getAllByRole('group', { name: /^Bot \d's hand, 5 cards$/ })).toHaveLength(n - 1)
+      expect(status()).toContain('Bot 1 holds 5 cards.')
+      expect(status()).toContain(`Bot ${n - 1} holds 5 cards.`)
+      // You take the first card that is legal (else draw, else pass); the bots play at random, in seat order.
+      const said = new Set<string>()
+      const key = (name: string) => fireEvent.keyDown(document.activeElement!, { key: name })
+      for (let i = 0; i < 2000 && !/^(You win|Bot \d wins|The game is a draw)/.test(status()); i++) {
+        if (status().startsWith('Your turn.')) {
+          const count = screen.getAllByRole('option').length
+          for (let k = 0; k < count && status().startsWith('Your turn.'); k++) {
+            screen.getAllByRole('option')[0]!.focus()
+            key('Home')
+            for (let j = 0; j < k; j++) key('ArrowRight')
+            key('Enter')
+            key('Enter')
+            const call = screen.queryAllByRole('button', { name: /^Call / })[0]
+            if (call) fireEvent.click(call)
+          }
+          if (status().startsWith('Your turn.')) {
+            const draw = screen.queryAllByRole('button', { name: /draw/i })[0]
+            if (draw) fireEvent.click(draw)
+          }
+          if (status().startsWith('Your turn.')) fireEvent.click(screen.getByRole('button', { name: 'Pass' }))
+        }
+        act(() => void vi.advanceTimersByTime(700))
+        for (const m of document.body.textContent!.matchAll(/(Bot \d) (played|drew|passed)/g)) said.add(m[1]!)
+      }
+      expect(status()).toMatch(/^(You win!|Bot \d wins\.|The game is a draw\.)/)
+      expect(said.size).toBeGreaterThan(0)
+      cleanup()
+    }
+  })
+
   it('starts a fresh deal from New game', () => {
     render(<App />)
     vi.setSystemTime(5)
@@ -145,6 +184,8 @@ describe('Crazy Eights browser demo', () => {
     expect(describeResult(undefined)).toBeUndefined()
     expect(describeResult([0])).toBe('You win!')
     expect(describeResult([1])).toBe('The opponent wins.')
+    expect(describeResult([2], 4)).toBe('Bot 2 wins.')
+    expect(describeResult([0], 3)).toBe('You win!')
     expect(describeResult([0, 1])).toBe('The game is a draw.')
   })
 

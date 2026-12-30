@@ -14,9 +14,11 @@ All notable changes to this project are documented here. The format follows [Kee
 - Engine: `isCard(value)` is a type guard for a well-formed card (known suit, integer rank 1-13), for validating card arguments that reach a move from a UI or the network. (#45)
 - example-crazy-eights-web: the demo is live at https://couchpotatoes.eigen1.com/play/, deployed by a new Pages workflow that publishes only the website files and the built demo. It now fits phone screens (the hand measures its container instead of a fixed 560px) and links back to the site.
 - example-crazy-eights-web: the opponent's hand is drawn face down above the table, so you can see how many cards they hold. It is not focusable and exposes only its card count to screen readers. (#47)
+- example-crazy-eights-web: choose 2, 3 or 4 players. Each bot is named by seat ("Bot 2 played the Queen of hearts"), the status line lists every opponent's card count, and the result names the winning bot. (#48)
 
 ### Fixed
 
+- example-crazy-eights-web: a bot that drew a playable card kept its turn but never moved again, freezing the game. It now plays on.
 - Crazy Eights: rejecting an unplayable card now names the top card in words ("does not match the Queen of hearts") instead of by number ("the 12 of hearts"). The browser demo shows and speaks this reason.
 
 ## [0.0.4] - 2026-12-25

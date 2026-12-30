@@ -10,22 +10,28 @@ const BOT_DELAY_MS = 700
 const newSeed = () => `demo-${Date.now()}`
 
 /** Plain-language outcome for the status line and the live region; undefined while the game is still running. */
-export function describeResult(winners: readonly number[] | undefined): string | undefined {
+export function describeResult(winners: readonly number[] | undefined, numPlayers = 2): string | undefined {
   if (!winners) return undefined
   if (winners.length > 1) return 'The game is a draw.'
-  return winners.includes(HUMAN) ? 'You win!' : 'The opponent wins.'
+  return winners.includes(HUMAN) ? 'You win!' : (numPlayers === 2 ? 'The opponent wins.' : `${seatName(winners[0]!, numPlayers)} wins.`)
+}
+
+/** How a seat is spoken and shown: the lone opponent in a two-player game, otherwise "Bot 1", "Bot 2"… by seat. */
+export function seatName(seat: number, numPlayers: number): string {
+  if (seat === HUMAN) return 'You'
+  return numPlayers === 2 ? 'Opponent' : `Bot ${seat}`
 }
 
 /** What a draw sounds like; drawing from an empty stock first shuffles the discard pile into a new one. */
-export function describeDraw(who: 'You' | 'Opponent', stockBefore: number): string {
+export function describeDraw(who: string, stockBefore: number): string {
   const drew = `${who} drew a card`
   return stockBefore === 0 ? `${drew}. The discard pile was shuffled into a new draw pile.` : drew
 }
 
 /** The opponent's cards, face down. Not focusable or draggable; the group's name carries the count for screen readers. */
-export function OpponentHand({ count }: { count: number }) {
+export function OpponentHand({ count, name = 'Opponent' }: { count: number; name?: string }) {
   return (
-    <div className="opponent" role="group" aria-label={`Opponent's hand, ${count} ${count === 1 ? 'card' : 'cards'}`}>
+    <div className="opponent" role="group" aria-label={`${name}'s hand, ${count} ${count === 1 ? 'card' : 'cards'}`}>
       {Array.from({ length: count }, (_, i) => (
         <span key={i} aria-hidden="true" className="opponent__card">
           <Card style={{ '--cp-card-width': '2.5rem' } as CSSProperties} />
@@ -37,22 +43,32 @@ export function OpponentHand({ count }: { count: number }) {
 
 export function App() {
   const [round, setRound] = useState(newSeed)
+  const [players, setPlayers] = useState(2)
   return (
     <>
       <nav className="site" aria-label="CouchPotatoes">
         <a href="/">← CouchPotatoes</a>
         <a href="https://github.com/eigenone/couchpotatoes-oss/tree/main/packages/example-crazy-eights-web">How this table is built</a>
       </nav>
-      <Table key={round} seed={round} onRestart={() => setRound(newSeed())} />
+      <Table
+        key={`${players}:${round}`}
+        seed={round}
+        numPlayers={players}
+        onRestart={() => setRound(newSeed())}
+        onPlayers={(n) => {
+          setPlayers(n)
+          setRound(newSeed())
+        }}
+      />
     </>
   )
 }
 
-/** You (seat 1) against a random bot (seat 2). Every move goes through the engine, so illegal plays are rejected with a reason. */
-function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
-  const game = useRef(createGame(crazyEights, { numPlayers: 2, seed })).current
+/** You (seat 0) against 1-3 random bots. Every move goes through the engine, so illegal plays are rejected with a reason. */
+function Table({ seed, numPlayers, onRestart, onPlayers }: { seed: string; numPlayers: number; onRestart: () => void; onPlayers: (n: number) => void }) {
+  const game = useRef(createGame(crazyEights, { numPlayers, seed })).current
   const bot = useRef(createRandom(`${seed}:bot`)).current
-  const [, rerender] = useState(0)
+  const [moves, rerender] = useState(0)
   const [calling, setCalling] = useState<number | undefined>()
   const [dragging, setDragging] = useState<number | null>(null)
   const [sorted, setSorted] = useState(false)
@@ -65,10 +81,12 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
   const order = sorted ? sortCards(hand).map((card) => hand.indexOf(card)) : hand.map((_, i) => i)
   const top = peek(view.discard)!
   const winners = game.result?.winners
-  const outcome = describeResult(winners)
+  const outcome = describeResult(winners, numPlayers)
+  const name = (s: number) => seatName(s, numPlayers)
+  const bots = Array.from({ length: numPlayers - 1 }, (_, i) => i + 1)
   const myTurn = !winners && seat === HUMAN
 
-  // The bot moves after a short pause so you can see what it did.
+  // A bot moves after a short pause so you can see what it did. `moves` re-arms this when a bot draws a playable card and keeps its turn.
   useEffect(() => {
     if (winners || seat === HUMAN) return
     const timer = setTimeout(() => {
@@ -78,13 +96,13 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
       const result = game.move(call.move as 'play', ...(call.args as [number, Suit?]))
       if (result.ok) {
         const [index] = call.args as [number?]
-        if (call.move === 'draw') announce(describeDraw('Opponent', stockBefore))
-        else announce(call.move === 'play' ? `Opponent played the ${cardLabel(before[index!]!)}` : 'Opponent passed')
+        if (call.move === 'draw') announce(describeDraw(name(seat), stockBefore))
+        else announce(call.move === 'play' ? `${name(seat)} played the ${cardLabel(before[index!]!)}` : `${name(seat)} passed`)
       }
       rerender((n) => n + 1)
     }, BOT_DELAY_MS)
     return () => clearTimeout(timer)
-  }, [seat, winners, game, bot, announce, rerender])
+  }, [seat, moves, winners, game, bot, announce, rerender, numPlayers])
 
   // Sighted players see the status line change; screen reader users hear it.
   useEffect(() => {
@@ -126,10 +144,13 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
       <h1>Crazy Eights</h1>
       <LiveRegion message={message} />
       <p>
-        {outcome ?? (myTurn ? 'Your turn.' : 'Opponent is thinking…')} Suit in play:{' '}
-        <strong>{view.activeSuit}</strong>. Opponent holds {view.handSizes[1]} cards.
+        {outcome ?? (myTurn ? 'Your turn.' : `${name(seat)} is thinking…`)} Suit in play:{' '}
+        <strong>{view.activeSuit}</strong>.{' '}
+        {bots.map((s) => `${name(s)} holds ${view.handSizes[s]} ${view.handSizes[s] === 1 ? 'card' : 'cards'}.`).join(' ')}
       </p>
-      <OpponentHand count={view.handSizes[1]!} />
+      {bots.map((s) => (
+        <OpponentHand key={s} count={view.handSizes[s]!} name={name(s)} />
+      ))}
       <div className="felt">
         <Deck count={view.stockCount} onDraw={() => myTurn && simple('draw', describeDraw('You', view.stockCount))} />
         <Pile top={top} count={view.discard.length} dropTarget="pile" droppable={myTurn && dragging !== null && legal(dragging)} />
@@ -137,6 +158,13 @@ function Table({ seed, onRestart }: { seed: string; onRestart: () => void }) {
       <div className="actions">
         <button type="button" disabled={!myTurn} onClick={() => simple('pass', 'You passed')}>Pass</button>
         <button type="button" aria-pressed={sorted} onClick={() => setSorted((s) => !s)}>Sort hand</button>
+        <span role="group" aria-label="Players" className="actions">
+          {[2, 3, 4].map((n) => (
+            <button key={n} type="button" aria-pressed={n === numPlayers} onClick={() => n !== numPlayers && onPlayers(n)}>
+              {n} players
+            </button>
+          ))}
+        </span>
         <button type="button" onClick={onRestart}>New game</button>
       </div>
       <Hand
