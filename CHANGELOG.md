@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-29
+
 ### Added
 
 - Engine: `sameCard(a, b)` compares two cards by suit and rank, for finding a card in a hand after `deal`, `take` or a restored snapshot. (#39)
@@ -99,7 +101,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Project website at https://couchpotatoes.eigen1.com.
 - Contributing guide, Code of Conduct and issue templates.
 
-[Unreleased]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.4...HEAD
+[Unreleased]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.5...HEAD
+[0.0.5]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.1...v0.0.2
