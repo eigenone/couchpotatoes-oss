@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-30
+
 ### Added
 
 - CI: a new `site` job builds the demo and assembles the published website with `scripts/assemble-site.sh`, the same script the Pages workflow deploys with. Pull requests that break the demo build, drop a site file or leave the demo page pointing at a missing script or stylesheet now fail before they reach main. (#46)
@@ -105,7 +107,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Project website at https://couchpotatoes.eigen1.com.
 - Contributing guide, Code of Conduct and issue templates.
 
-[Unreleased]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.5...HEAD
+[Unreleased]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.6...HEAD
+[0.0.6]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.2...v0.0.3
