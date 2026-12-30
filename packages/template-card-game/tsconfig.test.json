@@ -2,8 +2,28 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "types": ["node"],
-    "paths": { "@couchpotatoes/engine": ["../engine/src/index.ts"] }
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@couchpotatoes/engine": [
+        "../engine/src/index.ts"
+      ],
+      "@couchpotatoes/ui-core": [
+        "../ui-core/src/index.ts"
+      ],
+      "@couchpotatoes/react": [
+        "../react/src/index.ts"
+      ]
+    },
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "jsx": "react-jsx"
   },
-  "include": ["src", "test"]
+  "include": [
+    "src",
+    "test"
+  ]
 }
