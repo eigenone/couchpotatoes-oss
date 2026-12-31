@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Release workflow: an `npm` job publishes `@couchpotatoes/engine`, `ui-core` and `react` to npm with trusted publishing (no stored token, with provenance) after each release, skipping versions already on npm. It stays off until the repository variable `NPM_PUBLISH` is `true`. (#51)
+
 ## [0.0.7] - 2026-12-31
 
 ### Added
