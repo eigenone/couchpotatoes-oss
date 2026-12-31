@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-31
+
 ### Added
 
 - template-card-game: a new private package with High Card, the smallest complete game on the engine (`defineGame`, `playerView`, `candidates`, `endIf`), tested with a seeded `playRandomGame` termination check for 2-6 players. First step of the starter template; the README follows. (#49)
@@ -115,7 +117,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Project website at https://couchpotatoes.eigen1.com.
 - Contributing guide, Code of Conduct and issue templates.
 
-[Unreleased]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.6...HEAD
+[Unreleased]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.7...HEAD
+[0.0.7]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/eigenone/couchpotatoes-oss/compare/v0.0.3...v0.0.4
