@@ -3,6 +3,9 @@
   "version": "0.0.7",
   "description": "Accessible React card components for CouchPotatoes games, built on @couchpotatoes/ui-core",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

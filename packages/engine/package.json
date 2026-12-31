@@ -3,6 +3,9 @@
   "version": "0.0.7",
   "description": "Core game engine for CouchPotatoes: state, turns, moves and seeded randomness",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

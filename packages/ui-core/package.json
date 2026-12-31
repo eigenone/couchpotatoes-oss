@@ -3,6 +3,9 @@
   "version": "0.0.7",
   "description": "Framework-free UI logic for CouchPotatoes card games: hand focus and selection, keyboard model",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
