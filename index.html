@@ -334,25 +334,30 @@
           <p class="section-lede" style="margin-bottom:0">Define how your game works, and CouchPotatoes handles turn order, legal moves, seeded shuffles and showing each player only what they should see. Swap in our components or bring your own UI.</p>
           <p class="note">Real engine API, still pre-1.0, so shapes may change. Come help decide.</p>
         </div>
-<pre class="code" tabindex="0" role="region" aria-label="Example game definition (scrollable code)"><code><span class="k">import</span> { defineGame, standardDeck, deal } <span class="k">from</span> <span class="s">'@couchpotatoes/engine'</span>
+<pre class="code" tabindex="0" role="region" aria-label="Example game definition (scrollable code)"><code><span class="k">import</span> { ACE_HIGH, deal, defineGame, invalid, standardDeck, <span class="k">type</span> Card, <span class="k">type</span> GameResult, <span class="k">type</span> MoveCall } <span class="k">from</span> <span class="s">'@couchpotatoes/engine'</span>
 
-<span class="k">export default</span> <span class="f">defineGame</span>({
+<span class="k">export const</span> highCard = <span class="f">defineGame</span>({
   name: <span class="s">'High Card'</span>,
   players: { min: <span class="s">2</span>, max: <span class="s">6</span> },
 
-  <span class="f">setup</span>: ({ numPlayers, random }) =&gt; {
-    <span class="k">const</span> { hands, rest } = <span class="f">deal</span>(random.<span class="f">shuffle</span>(<span class="f">standardDeck</span>()), numPlayers, <span class="s">5</span>)
-    <span class="k">return</span> { deck: rest, hands }
+  <span class="f">setup</span>: ({ numPlayers, random }): HighCardState =&gt; {
+    <span class="k">const</span> { hands } = <span class="f">deal</span>(random.<span class="f">shuffle</span>(<span class="f">standardDeck</span>()), numPlayers, HAND_SIZE)
+    <span class="k">return</span> { hands, table: [], wins: Array&lt;number&gt;(numPlayers).<span class="f">fill</span>(<span class="s">0</span>) }
   },
 
   moves: {
-    <span class="f">draw</span>: ({ state, player }) =&gt; {
-      state.hands[player].<span class="f">push</span>(state.deck.<span class="f">pop</span>())
+    <span class="f">play</span>: ({ state, player }, index: number) =&gt; {
+      <span class="k">const</span> hand = state.hands[player]!
+      <span class="k">if</span> (!Number.<span class="f">isInteger</span>(index) || index &lt; <span class="s">0</span> || index &gt;= hand.length) <span class="k">return</span> <span class="f">invalid</span>(<span class="s">'No such card in your hand'</span>)
+      state.table.<span class="f">push</span>(hand.<span class="f">splice</span>(index, <span class="s">1</span>)[<span class="s">0</span>]!)
+      <span class="c">// ... the highest card scores once everyone has played</span>
     },
   },
 
-  <span class="c">// Turn order, validation and replays are handled for you</span>
-  turn: { order: <span class="s">'clockwise'</span>, movesPerTurn: <span class="s">1</span> },
+  <span class="c">// ... playerView hides the other hands</span>
+
+  candidates: ({ state, player }) =&gt;
+    state.hands[player]!.<span class="f">map</span>((_, index): MoveCall =&gt; ({ move: <span class="s">'play'</span>, args: [index] })),
 })</code></pre>
       </div>
     </section>
