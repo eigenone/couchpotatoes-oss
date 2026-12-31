@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - template-card-game: a new private package with High Card, the smallest complete game on the engine (`defineGame`, `playerView`, `candidates`, `endIf`), tested with a seeded `playRandomGame` termination check for 2-6 players. First step of the starter template; the README follows. (#49)
 - template-card-game: a one-screen React `Table` for High Card using `Hand`, `Pile` and `LiveRegion`: keyboard playable, bots answer straight away, each round announced to screen readers. (#49)
+- template-card-game: a README with the copy, rename, run steps and what to change first, plus a test that keeps its file and hook references honest. (#49)
 
 ## [0.0.6] - 2026-12-30
 
