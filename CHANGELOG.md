@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - template-card-game: a one-screen React `Table` for High Card using `Hand`, `Pile` and `LiveRegion`: keyboard playable, bots answer straight away, each round announced to screen readers. (#49)
 - template-card-game: a README with the copy, rename, run steps and what to change first, plus a test that keeps its file and hook references honest. (#49)
 - Website: the homepage code sample is now an excerpt of the template's real High Card source (the old one used a `turn` option and a `draw` move that did not exist), and a template test fails if the two drift apart. The root README lists the template. (#49)
+- Website: the roadmap marks the starter template as done and links to it, says the demo plays against one to three bots, and leaves the first npm release as next.
 
 ## [0.0.6] - 2026-12-30
 
