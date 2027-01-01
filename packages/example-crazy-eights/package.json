@@ -13,6 +13,6 @@
     "tournament": "node dist/tournament-cli.js"
   },
   "dependencies": {
-    "@couchpotatoes/engine": "0.0.7"
+    "@couchpotatoes/engine": "0.0.8"
   }
 }

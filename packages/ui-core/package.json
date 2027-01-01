@@ -1,6 +1,6 @@
 {
   "name": "@couchpotatoes/ui-core",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "Framework-free UI logic for CouchPotatoes card games: hand focus and selection, keyboard model",
   "license": "MIT",
   "publishConfig": {
