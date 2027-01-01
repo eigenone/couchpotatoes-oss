@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createGame, createRandom, type Card, type MoveCall } from '@couchpotatoes/engine'
-import { chooseCrazyEightsMove, crazyEights, type CrazyEightsView } from '../src/index.js'
+import { chooseCrazyEightsMove, crazyEights, runTournament, strategies, type CrazyEightsView } from '../src/index.js'
 
 const c = (rank: Card['rank'], suit: Card['suit']): Card => ({ rank, suit })
 const play = (index: number, suit?: string): MoveCall => ({ move: 'play', args: suit ? [index, suit] : [index] })
@@ -61,5 +61,19 @@ describe('as a player', () => {
       if (game.result!.winners.includes(smartSeat) && game.result!.winners.length === 1) wins++
     }
     expect(wins / games).toBeGreaterThan(0.58)
+  }, 30_000)
+})
+
+describe('runTournament', () => {
+  it('is deterministic for a seed and the bot beats random', () => {
+    const first = runTournament(strategies.bot!, strategies.random!, 60, 'repeat')
+    expect(runTournament(strategies.bot!, strategies.random!, 60, 'repeat')).toEqual(first)
+    expect(first.wins.a + first.wins.b + first.other).toBe(60)
+    expect(first.wins.a).toBeGreaterThan(first.wins.b)
+  }, 30_000)
+
+  it('counts wins for the strategy, not the seat', () => {
+    const swapped = runTournament(strategies.random!, strategies.bot!, 60, 'repeat')
+    expect(swapped.wins.b).toBeGreaterThan(swapped.wins.a)
   }, 30_000)
 })

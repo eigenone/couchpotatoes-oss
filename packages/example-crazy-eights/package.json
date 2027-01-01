@@ -9,7 +9,8 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc -b",
-    "play": "node dist/play.js"
+    "play": "node dist/play.js",
+    "tournament": "node dist/tournament-cli.js"
   },
   "dependencies": {
     "@couchpotatoes/engine": "0.0.7"

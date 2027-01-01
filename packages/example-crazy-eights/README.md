@@ -47,6 +47,32 @@ game.legalMoves()                // e.g. [{ move: 'play', args: [3] }, ...] or [
 game.move('play', 0, 'hearts')   // second argument is only needed when playing an 8
 ```
 
+## Writing a bot
+
+A bot is a function from what one seat can see to one of the legal moves:
+
+```ts
+import type { MoveCall } from '@couchpotatoes/engine'
+import type { CrazyEightsView } from '@couchpotatoes/example-crazy-eights'
+
+function firstLegal(view: CrazyEightsView, seat: number, legal: readonly MoveCall[]): MoveCall {
+  return legal[0]!
+}
+```
+
+- Get `view` from `game.view(seat).state`. Your own hand is in `view.hands[seat]`; opponents' hands are `null`, so a bot cannot peek, and only `handSizes` tells you how many cards they hold.
+- Pick from `game.legalMoves()` and pass the chosen call to `game.move(call.move, ...call.args)`. A `play` call's first argument is an index into your hand; playing an 8 also names the suit.
+- `chooseCrazyEightsMove` in [`src/bot.ts`](src/bot.ts) is a worked example.
+
+To measure a bot, add it to `strategies` in [`src/tournament.ts`](src/tournament.ts) and play it against another:
+
+```sh
+npm run build
+npm run tournament -w @couchpotatoes/example-crazy-eights -- 500 my-seed mybot random   # games, seed, strategy a, strategy b
+```
+
+It plays two-player games with alternating seats and prints each strategy's wins. The same arguments always print the same result, so a change in win rate is down to the bot, not luck.
+
 ## Using it as a template
 
 Copy this folder, rename the package, and replace `src/crazy-eights.ts` with your own `defineGame(...)`. The engine's state, turn and phase APIs are still under RFC ([#1](https://github.com/eigenone/couchpotatoes-oss/issues/1), [#2](https://github.com/eigenone/couchpotatoes-oss/issues/2)), so expect this example to change with them.
