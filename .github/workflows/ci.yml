@@ -25,6 +25,7 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run check:packages
+      - run: npm run smoke:packages
 
   site:
     # Builds and checks the published site the way the Pages workflow does, so a

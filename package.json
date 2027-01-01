@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:packages": "node scripts/check-packages.mjs",
+    "smoke:packages": "node scripts/smoke-packages.mjs",
     "typecheck": "tsc -p packages/engine/tsconfig.test.json && tsc -p packages/ui-core/tsconfig.test.json && tsc -p packages/react/tsconfig.test.json && tsc -p packages/example-crazy-eights/tsconfig.test.json && tsc -p packages/template-card-game/tsconfig.test.json && tsc -p packages/example-crazy-eights-web/tsconfig.json"
   },
   "devDependencies": {

@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - `chooseCrazyEightsMove` in the Crazy Eights example: a bot that keeps its 8s back, favours its longest suit and calls the suit it holds most of. It reads only its own view. The browser demo's bots now use it instead of picking at random. (#55)
 - `npm run tournament` in the Crazy Eights example plays seeded two-player games between two strategies (`bot`, `random`, or your own added to `strategies`) and prints win rates; `runTournament()` is exported for tests. The README now has a "Writing a bot" section. (#55)
+- `npm run smoke:packages` packs engine, ui-core and react, installs the tarballs into an empty project and imports each the way a user would (it renders a `Card` to HTML). CI runs it on every push, so a package that builds but cannot be installed fails before a release. (#50)
 - Release workflow: an `npm` job publishes `@couchpotatoes/engine`, `ui-core` and `react` to npm with trusted publishing (no stored token, with provenance) after each release, skipping versions already on npm. It stays off until the repository variable `NPM_PUBLISH` is `true`. (#51)
 
 ## [0.0.7] - 2026-12-31
