@@ -25,6 +25,7 @@ Simplified on purpose: no special cards besides the 8.
 | `playerView` and `game.view(player)`: your own hand, counts for opponents and the stock | `playerView` |
 | `endIf`, including a deadlock rule | `endIf` |
 | `playRandomGame()` for seeded bots and full-game tests | [`src/play.ts`](src/play.ts), [`test/crazy-eights.test.ts`](test/crazy-eights.test.ts) |
+| `chooseCrazyEightsMove()`, a bot that plays from its own view (used by the browser demo) | [`src/bot.ts`](src/bot.ts), [`test/bot.test.ts`](test/bot.test.ts) |
 | `replay()` from seed and move log | [`test/crazy-eights.test.ts`](test/crazy-eights.test.ts) |
 
 ## Try it

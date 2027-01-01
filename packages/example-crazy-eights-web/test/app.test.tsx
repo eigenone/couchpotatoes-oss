@@ -142,7 +142,7 @@ describe('Crazy Eights browser demo', () => {
       expect(screen.getAllByRole('group', { name: /^Bot \d's hand, 5 cards$/ })).toHaveLength(n - 1)
       expect(status()).toContain('Bot 1 holds 5 cards.')
       expect(status()).toContain(`Bot ${n - 1} holds 5 cards.`)
-      // You take the first card that is legal (else draw, else pass); the bots play at random, in seat order.
+      // You take the first card that is legal (else draw, else pass); the bots play their own strategy, in seat order.
       const said = new Set<string>()
       const key = (name: string) => fireEvent.keyDown(document.activeElement!, { key: name })
       for (let i = 0; i < 2000 && !/^(You win|Bot \d wins|The game is a draw)/.test(status()); i++) {

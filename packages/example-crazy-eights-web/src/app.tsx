@@ -1,5 +1,5 @@
-import { createGame, createRandom, peek, sortCards, type Suit } from '@couchpotatoes/engine'
-import { crazyEights, type CrazyEightsView } from '@couchpotatoes/example-crazy-eights'
+import { createGame, peek, sortCards, type Suit } from '@couchpotatoes/engine'
+import { chooseCrazyEightsMove, crazyEights, type CrazyEightsView } from '@couchpotatoes/example-crazy-eights'
 import { Card, Deck, Hand, LiveRegion, Pile, cardLabel, useAnnouncer } from '@couchpotatoes/react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
@@ -64,10 +64,9 @@ export function App() {
   )
 }
 
-/** You (seat 0) against 1-3 random bots. Every move goes through the engine, so illegal plays are rejected with a reason. */
+/** You (seat 0) against 1-3 bots that play sensibly. Every move goes through the engine, so illegal plays are rejected with a reason. */
 function Table({ seed, numPlayers, onRestart, onPlayers }: { seed: string; numPlayers: number; onRestart: () => void; onPlayers: (n: number) => void }) {
   const game = useRef(createGame(crazyEights, { numPlayers, seed })).current
-  const bot = useRef(createRandom(`${seed}:bot`)).current
   const [moves, rerender] = useState(0)
   const [calling, setCalling] = useState<number | undefined>()
   const [dragging, setDragging] = useState<number | null>(null)
@@ -90,7 +89,7 @@ function Table({ seed, numPlayers, onRestart, onPlayers }: { seed: string; numPl
   useEffect(() => {
     if (winners || seat === HUMAN) return
     const timer = setTimeout(() => {
-      const call = bot.pick(game.legalMoves())
+      const call = chooseCrazyEightsMove(game.view(seat).state as CrazyEightsView, seat, game.legalMoves())
       const before = game.state.hands[seat]!.slice()
       const stockBefore = game.state.stock.length
       const result = game.move(call.move as 'play', ...(call.args as [number, Suit?]))
@@ -102,7 +101,7 @@ function Table({ seed, numPlayers, onRestart, onPlayers }: { seed: string; numPl
       rerender((n) => n + 1)
     }, BOT_DELAY_MS)
     return () => clearTimeout(timer)
-  }, [seat, moves, winners, game, bot, announce, rerender, numPlayers])
+  }, [seat, moves, winners, game, announce, rerender, numPlayers])
 
   // Sighted players see the status line change; screen reader users hear it.
   useEffect(() => {
