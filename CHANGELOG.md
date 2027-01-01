@@ -13,7 +13,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- `chooseCrazyEightsMove` in the Crazy Eights example: a bot that keeps its 8s back, favours its longest suit and calls the suit it holds most of. It reads only its own view. The browser demo's bots now use it instead of picking at random. (#55)
 - template-card-game: a new private package with High Card, the smallest complete game on the engine (`defineGame`, `playerView`, `candidates`, `endIf`), tested with a seeded `playRandomGame` termination check for 2-6 players. First step of the starter template; the README follows. (#49)
 - template-card-game: a one-screen React `Table` for High Card using `Hand`, `Pile` and `LiveRegion`: keyboard playable, bots answer straight away, each round announced to screen readers. (#49)
 - template-card-game: a README with the copy, rename, run steps and what to change first, plus a test that keeps its file and hook references honest. (#49)
@@ -24,14 +23,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- `chooseCrazyEightsMove` in the Crazy Eights example: a bot that keeps its 8s back, favours its longest suit and calls the suit it holds most of. It reads only its own view. The browser demo's bots now use it instead of picking at random. (#55)
 - CI: a new `site` job builds the demo and assembles the published website with `scripts/assemble-site.sh`, the same script the Pages workflow deploys with. Pull requests that break the demo build, drop a site file or leave the demo page pointing at a missing script or stylesheet now fail before they reach main. (#46)
 
 ## [0.0.5] - 2026-12-29
 
 ### Added
 
-- `chooseCrazyEightsMove` in the Crazy Eights example: a bot that keeps its 8s back, favours its longest suit and calls the suit it holds most of. It reads only its own view. The browser demo's bots now use it instead of picking at random. (#55)
 - Engine: `sameCard(a, b)` compares two cards by suit and rank, for finding a card in a hand after `deal`, `take` or a restored snapshot. (#39)
 - Engine: `peek(pile)` returns the top card of a pile (the end of the array) without removing it, or `undefined` when the pile is empty. (#40)
 - Engine: `standardDeck({ decks })` combines several 52-card decks for double-deck and shoe games, throwing a `RangeError` unless `decks` is a positive integer. `standardDeck()` is unchanged. (#41)
@@ -51,7 +48,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- `chooseCrazyEightsMove` in the Crazy Eights example: a bot that keeps its 8s back, favours its longest suit and calls the suit it holds most of. It reads only its own view. The browser demo's bots now use it instead of picking at random. (#55)
 - react: `Hand` accepts `onDrop` for pointer drag-to-play. Dropping a card on an element marked `data-drop-target` (new `Pile` prop `dropTarget`) reports the `PlayIntent` from `@couchpotatoes/ui-core`; Escape or pointer cancel returns the card, and keyboard play is unchanged.
 - example-crazy-eights-web: cards can be dragged onto the discard pile to play them. A drop takes the same path as keyboard play (an 8 opens the suit chooser, an illegal card returns with the spoken reason). (#31)
 - react: `Hand` accepts `onDragChange`, called with the dragged card's index when a drag starts and `null` when it ends, so tables can highlight only legal drop targets.
@@ -76,7 +72,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - `@couchpotatoes/react`: `useAnnouncer` and `LiveRegion`, a polite live region that speaks queued game messages one at a time ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
-- `chooseCrazyEightsMove` in the Crazy Eights example: a bot that keeps its 8s back, favours its longest suit and calls the suit it holds most of. It reads only its own view. The browser demo's bots now use it instead of picking at random. (#55)
 - `@couchpotatoes/react`: `Deck` (a draw button with the card count in its accessible name) and `Pile` (top card, count and a `droppable` styling hook), neither of which exposes hidden cards ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
 - `@couchpotatoes/react`: `Card` flips when its visible side changes (a scale in the default stylesheet, a short fade under `prefers-reduced-motion`) ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
 - `@couchpotatoes/react`: `Hand` animates cards to their new positions when the layout changes (FLIP via the Web Animations API; new cards ease in, and everything fades instead of moving under `prefers-reduced-motion`) ([#27](https://github.com/eigenone/couchpotatoes-oss/issues/27)).
@@ -90,7 +85,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - Security policy, changelog, pull request template and Dependabot config.
-- `chooseCrazyEightsMove` in the Crazy Eights example: a bot that keeps its 8s back, favours its longest suit and calls the suit it holds most of. It reads only its own view. The browser demo's bots now use it instead of picking at random. (#55)
 - Glossary of game engine terms in `docs/glossary.md` ([#10](https://github.com/eigenone/couchpotatoes-oss/issues/10)).
 - Light/dark theme toggle in the website nav; the choice is remembered in `localStorage` and the system preference is still the default ([#8](https://github.com/eigenone/couchpotatoes-oss/issues/8)).
 - Engine randomness: pinned-sequence tests so saved seeds replay identically across releases, a shuffle unbiasedness test, edge-case tests, and a Randomness section in the engine README ([#3](https://github.com/eigenone/couchpotatoes-oss/issues/3)).
@@ -124,7 +118,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - `@couchpotatoes/engine` skeleton: seeded randomness (`createRandom`), game definitions (`defineGame`, `createGame`), turn order, move validation with `invalid()`, move log and deterministic `replay()` ([#12](https://github.com/eigenone/couchpotatoes-oss/pull/12)).
-- `chooseCrazyEightsMove` in the Crazy Eights example: a bot that keeps its 8s back, favours its longest suit and calls the suit it holds most of. It reads only its own view. The browser demo's bots now use it instead of picking at random. (#55)
 - npm workspaces monorepo with TypeScript, Vitest and CI on Node 22 and 24.
 - Project website at https://couchpotatoes.eigen1.com.
 - Contributing guide, Code of Conduct and issue templates.
