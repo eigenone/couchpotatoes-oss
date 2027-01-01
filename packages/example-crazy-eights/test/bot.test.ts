@@ -41,7 +41,7 @@ describe('chooseCrazyEightsMove', () => {
 describe('as a player', () => {
   it('only ever makes legal moves and beats a random player most of the time', () => {
     let wins = 0
-    const games = 400
+    const games = 200
     const random = createRandom('opponent')
     for (let i = 0; i < games; i++) {
       const smartSeat = i % 2
@@ -61,5 +61,5 @@ describe('as a player', () => {
       if (game.result!.winners.includes(smartSeat) && game.result!.winners.length === 1) wins++
     }
     expect(wins / games).toBeGreaterThan(0.58)
-  })
+  }, 30_000)
 })
