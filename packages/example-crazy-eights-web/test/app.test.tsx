@@ -46,8 +46,11 @@ describe('Crazy Eights browser demo', () => {
     key('Enter')
     key('Enter')
     expect(status()).toContain('Opponent is thinking')
+    const opponent = () => screen.getByRole('group', { name: /^Opponent's hand/ })
+    expect(opponent().hasAttribute('data-active')).toBe(true)
     act(() => void vi.advanceTimersByTime(700))
     expect(document.body.textContent).toMatch(/Opponent (played|drew|passed)/)
+    expect(opponent().hasAttribute('data-active')).toBe(false) // the turn is back with you
   })
 
   describe('drag to play', () => {

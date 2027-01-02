@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- Demo: the bot whose turn it is gets a highlight ring, so with three bots you can see who is thinking.
+
 ## [0.0.8] - 2027-01-01
 
 ### Added

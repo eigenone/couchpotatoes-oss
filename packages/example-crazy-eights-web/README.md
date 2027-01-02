@@ -1,6 +1,6 @@
 # @couchpotatoes/example-crazy-eights-web
 
-A playable browser Crazy Eights table: you against a random bot, built on
+A playable browser Crazy Eights table: you against one to three bots, built on
 [`@couchpotatoes/react`](../react) and the [Crazy Eights example](../example-crazy-eights).
 It is the reference for wiring engine state into `Hand`, `Deck`, `Pile` and `LiveRegion`.
 

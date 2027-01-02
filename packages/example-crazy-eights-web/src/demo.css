@@ -13,4 +13,7 @@ button:focus-visible, [role='option']:focus-visible { outline: 3px solid var(--a
 .opponent { display: flex; flex-wrap: wrap; justify-content: center; min-block-size: 3.5rem; }
 .opponent__card + .opponent__card { margin-inline-start: -1.6rem; }
 .actions [aria-pressed='true'] { background: var(--accent); color: var(--bg); }
+.opponent { border-radius: 0.6rem; padding-block: 0.15rem; transition: box-shadow 0.15s; }
+.opponent[data-active] { box-shadow: 0 0 0 3px var(--accent); }
+@media (prefers-reduced-motion: reduce) { .opponent { transition: none; } }
 .opponent + .opponent { margin-block-start: -0.25rem; }

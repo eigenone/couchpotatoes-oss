@@ -28,10 +28,10 @@ export function describeDraw(who: string, stockBefore: number): string {
   return stockBefore === 0 ? `${drew}. The discard pile was shuffled into a new draw pile.` : drew
 }
 
-/** The opponent's cards, face down. Not focusable or draggable; the group's name carries the count for screen readers. */
-export function OpponentHand({ count, name = 'Opponent' }: { count: number; name?: string }) {
+/** The opponent's cards, face down; `active` marks whose turn it is (shown as a highlight, the status line and live region already say it in words). Not focusable or draggable; the group's name carries the count for screen readers. */
+export function OpponentHand({ count, name = 'Opponent', active = false }: { count: number; name?: string; active?: boolean }) {
   return (
-    <div className="opponent" role="group" aria-label={`${name}'s hand, ${count} ${count === 1 ? 'card' : 'cards'}`}>
+    <div className="opponent" data-active={active || undefined} role="group" aria-label={`${name}'s hand, ${count} ${count === 1 ? 'card' : 'cards'}`}>
       {Array.from({ length: count }, (_, i) => (
         <span key={i} aria-hidden="true" className="opponent__card">
           <Card style={{ '--cp-card-width': '2.5rem' } as CSSProperties} />
@@ -148,7 +148,7 @@ function Table({ seed, numPlayers, onRestart, onPlayers }: { seed: string; numPl
         {bots.map((s) => `${name(s)} holds ${view.handSizes[s]} ${view.handSizes[s] === 1 ? 'card' : 'cards'}.`).join(' ')}
       </p>
       {bots.map((s) => (
-        <OpponentHand key={s} count={view.handSizes[s]!} name={name(s)} />
+        <OpponentHand key={s} count={view.handSizes[s]!} name={name(s)} active={!winners && seat === s} />
       ))}
       <div className="felt">
         <Deck count={view.stockCount} onDraw={() => myTurn && simple('draw', describeDraw('You', view.stockCount))} />
